@@ -290,3 +290,43 @@
   .pathway-card h3{font-size:10px;line-height:1.15;margin:0;white-space:normal}
   .pathway-card p{font-size:8px;line-height:1.1;margin:0}
 }
+
+
+/* Menu latéral coulissant — identité bleu nuit et doré */
+.topbar{justify-content:flex-start}
+.menu-trigger{display:grid;gap:5px;place-content:center;flex:none;width:42px;height:42px;padding:9px;border:1px solid #405675;border-radius:11px;background:#11233d;cursor:pointer}
+.menu-trigger span{display:block;width:21px;height:2px;border-radius:2px;background:#e5bd68}
+.drawer-backdrop{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.58);backdrop-filter:blur(2px)}
+.app-drawer{position:fixed;z-index:81;inset:0 auto 0 0;width:min(82vw,320px);padding:22px 18px;background:#0d1d33;border-right:1px solid #344c69;box-shadow:12px 0 34px rgba(0,0,0,.28);transform:translateX(-105%);transition:transform .25s ease;overflow-y:auto;color:#f4f6fb}
+.app-drawer.is-open{transform:translateX(0)}
+.drawer-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 20px;border-bottom:1px solid #344c69;color:#e5bd68;letter-spacing:.04em}
+.drawer-close{width:36px;height:36px;border:1px solid #405675;border-radius:50%;background:#172d49;color:#f4f6fb;font-size:25px;line-height:1;cursor:pointer}
+.drawer-nav{display:grid;gap:7px;padding:18px 0}
+.drawer-nav a,.drawer-theme{display:flex;align-items:center;gap:14px;min-height:46px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#edf2f8;text-decoration:none;text-align:left;font:inherit;font-size:15px;font-weight:650}
+.drawer-nav a:active,.drawer-nav a:hover,.drawer-theme:hover{background:#172d49}
+.drawer-nav a span{width:22px;color:#e5bd68;text-align:center;font-size:20px}
+.drawer-divider{height:1px;background:#344c69;margin:6px 0 18px}
+.drawer-section-label{margin:0 0 8px;color:#e5bd68;font-size:11px;font-weight:800;letter-spacing:.14em}
+.drawer-theme{width:100%;cursor:pointer}
+.drawer-theme span:first-child{width:22px;color:#e5bd68;text-align:center;font-size:20px}
+.drawer-version{margin-top:22px;color:#8192a9;font-size:11px;line-height:1.5}
+body.theme-day{color:#172238;background:#f2f5fa}
+body.theme-day .app-shell{color:#172238}
+body.theme-day .topbar{border-color:#d7deea}
+body.theme-day .welcome h1,body.theme-day .pathway-card h3,body.theme-day .modules h2,body.theme-day .status-heading h2{color:#172238}
+body.theme-day .pathways,body.theme-day .modules,body.theme-day .status-card,body.theme-day .exercise-panel,body.theme-day .feedback-section{background:#fff;border-color:#d7deea}
+body.theme-day .pathways-note,body.theme-day .intro,body.theme-day .status-card p,body.theme-day .feedback-section>p:not(.eyebrow){color:#526176}
+body.theme-day .exam-profile-details,body.theme-day .question-card,body.theme-day .oral-select,body.theme-day .writing-answer,body.theme-day .feedback-message{background:#f2f5fa;color:#172238;border-color:#cbd5e1}
+body.theme-day .question-card h3,body.theme-day .answer-button{color:#172238}
+body.theme-day .answer-button{background:#fff;border-color:#cbd5e1}
+body.theme-day .audio-support,body.theme-day .oral-panel,body.theme-day .writing-panel{background:#eef3fa;color:#172238}
+body.theme-day .audio-instruction,body.theme-day .audio-status{color:#526176}
+body.theme-day .module-grid .module-card{color:#172238}
+body.theme-day .app-drawer{background:#fff;color:#172238;border-color:#d7deea}
+body.theme-day .drawer-heading{border-color:#d7deea}
+body.theme-day .drawer-nav a,body.theme-day .drawer-theme{color:#172238}
+body.theme-day .drawer-nav a:active,body.theme-day .drawer-nav a:hover,body.theme-day .drawer-theme:hover{background:#edf2f8}
+body.theme-day .drawer-divider{background:#d7deea}
+body.theme-day .menu-trigger{background:#fff;border-color:#cbd5e1}
+body.theme-day .secondary-button{color:#172238}
+@media(max-width:520px){.topbar{gap:9px}.menu-trigger{width:40px;height:40px}.edition{margin-right:auto}}
