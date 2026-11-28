@@ -7,8 +7,9 @@
   <title>TCF ALGÉRIE PRO V4.0</title>
 </head>
 <body>
-  <main class="app-shell">
+  <main class="app-shell" id="top">
     <header class="topbar">
+      <button class="menu-trigger" id="menuTrigger" type="button" aria-label="Ouvrir le menu" aria-controls="appDrawer" aria-expanded="false"><span></span><span></span><span></span></button>
       <div class="edition">VERSION DE DÉVELOPPEMENT</div>
       <div class="brand-lockup" role="img" aria-label="Logo TCF Algérie Pro : emblème bleu marine avec Tour Eiffel et livre ouvert, accents algériens et français">
         <svg class="brand-logo" viewBox="0 0 360 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -38,6 +39,24 @@
         <span class="brand-version">V4.0</span>
       </div>
     </header>
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside class="app-drawer" id="appDrawer" aria-label="Menu principal" aria-hidden="true">
+      <div class="drawer-heading">
+        <strong>TCF ALGÉRIE PRO</strong>
+        <button class="drawer-close" id="drawerClose" type="button" aria-label="Fermer le menu">×</button>
+      </div>
+      <nav class="drawer-nav" aria-label="Navigation principale">
+        <a href="#top" data-menu-target="top"><span>⌂</span> Accueil</a>
+        <a href="#modulesTitle" data-menu-target="modulesTitle"><span>▦</span> Mes modules</a>
+        <a href="#exercisePanel" data-menu-target="exercisePanel"><span>▤</span> Entraînement</a>
+        <a href="#historyButton" data-menu-target="historyButton"><span>▥</span> Ma progression</a>
+        <a href="#feedbackTitle" data-menu-target="feedbackTitle"><span>✉</span> Avis et suggestions</a>
+      </nav>
+      <div class="drawer-divider"></div>
+      <p class="drawer-section-label">PARAMÈTRES</p>
+      <button class="drawer-theme" id="themeToggle" type="button"><span id="themeIcon">☼</span><span id="themeLabel">Passer en mode jour</span></button>
+      <p class="drawer-version">Version 4.0 · Fonctionnement hors ligne</p>
+    </aside>
     <section class="pathways" aria-labelledby="pathwaysTitle">
       <div class="pathway-grid">
         <button class="pathway-card pathway-canada" data-exam-profile="canada" type="button" aria-pressed="false">
