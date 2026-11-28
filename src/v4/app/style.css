@@ -426,3 +426,130 @@ body.theme-day .question-card p,
 body.theme-day .question-card small{
   color:#40516a;
 }
+
+
+/* MODE JOUR — harmonisation complète de toutes les cartes et zones */
+body.theme-day,
+body.theme-day .app-shell{
+  background:#f2f5fa!important;
+  color:#172238!important;
+}
+body.theme-day .topbar,
+body.theme-day .welcome,
+body.theme-day .home-modules,
+body.theme-day .pathways,
+body.theme-day .modules,
+body.theme-day .status-card,
+body.theme-day .feedback-section,
+body.theme-day .exercise-panel,
+body.theme-day .oral-panel,
+body.theme-day .writing-panel,
+body.theme-day .audio-support,
+body.theme-day .exam-profile,
+body.theme-day .exam-profile-details,
+body.theme-day .app-drawer{
+  background:#fff!important;
+  color:#172238!important;
+  border-color:#d7deea!important;
+}
+body.theme-day .home-modules .module-card,
+body.theme-day .pathway-grid .pathway-card,
+body.theme-day .module-grid .module-card,
+body.theme-day .question-card,
+body.theme-day .oral-select,
+body.theme-day .writing-answer,
+body.theme-day .feedback-message,
+body.theme-day .audio-status,
+body.theme-day .audio-instruction{
+  background:#f5f8fc!important;
+  color:#172238!important;
+  border-color:#cbd5e1!important;
+  box-shadow:0 3px 10px rgba(23,34,56,.06)!important;
+}
+body.theme-day .home-modules .module-card,
+body.theme-day .pathway-grid .pathway-card{
+  border-bottom:3px solid #c69b43!important;
+}
+body.theme-day .home-modules .module-card .module-icon,
+body.theme-day .pathway-symbol{
+  background:#fff8e8!important;
+  color:#8a641c!important;
+  border-color:#d8b66a!important;
+}
+body.theme-day .welcome h1,
+body.theme-day .welcome h2,
+body.theme-day .pathway-card h3,
+body.theme-day .modules h2,
+body.theme-day .home-modules h2,
+body.theme-day .status-heading h2,
+body.theme-day .exercise-panel .section-heading h2,
+body.theme-day .exercise-panel .section-heading h3,
+body.theme-day .question-card h3,
+body.theme-day .question-card .question-title,
+body.theme-day .drawer-heading,
+body.theme-day .drawer-nav a,
+body.theme-day .drawer-theme,
+body.theme-day .secondary-button,
+body.theme-day .training-controls .control-label{
+  color:#172238!important;
+}
+body.theme-day .eyebrow,
+body.theme-day .chapter,
+body.theme-day .pathways-note,
+body.theme-day .intro,
+body.theme-day .status-card p,
+body.theme-day .feedback-section>p:not(.eyebrow),
+body.theme-day .exercise-panel .section-heading p,
+body.theme-day .exercise-panel .eyebrow,
+body.theme-day .exercise-panel .chapter,
+body.theme-day .question-card p,
+body.theme-day .question-card small,
+body.theme-day .audio-instruction,
+body.theme-day .audio-status,
+body.theme-day .drawer-section-label,
+body.theme-day .drawer-version{
+  color:#526176!important;
+}
+body.theme-day .answer-button,
+body.theme-day .choice-button,
+body.theme-day .feedback,
+body.theme-day .feedback-message,
+body.theme-day .writing-answer{
+  background:#fff!important;
+  color:#172238!important;
+  border-color:#cbd5e1!important;
+}
+body.theme-day .choice-button.selected,
+body.theme-day .answer-button.selected{
+  background:#f7e8bf!important;
+  color:#172238!important;
+  border-color:#c69b43!important;
+}
+body.theme-day .answer-button.correct{background:#e8f6ef!important;color:#145a3b!important;border-color:#73bd98!important}
+body.theme-day .answer-button.incorrect{background:#fff0f0!important;color:#8a2931!important;border-color:#df9a9f!important}
+body.theme-day .level-chip,
+body.theme-day .primary-button{
+  background:#e5bd68!important;
+  color:#172238!important;
+  border-color:#c69b43!important;
+}
+body.theme-day input,
+body.theme-day textarea,
+body.theme-day select{
+  background:#fff!important;
+  color:#172238!important;
+  border-color:#cbd5e1!important;
+}
+body.theme-day .menu-trigger,
+body.theme-day .drawer-close{
+  background:#fff!important;
+  color:#172238!important;
+  border-color:#cbd5e1!important;
+}
+body.theme-day .menu-trigger span{background:#8a641c!important}
+body.theme-day .drawer-nav a:hover,
+body.theme-day .drawer-nav a:active,
+body.theme-day .drawer-theme:hover{background:#edf2f8!important}
+body.theme-day .drawer-divider,
+body.theme-day .drawer-heading{border-color:#d7deea!important}
+body.theme-day .drawer-divider{background:#d7deea!important}
