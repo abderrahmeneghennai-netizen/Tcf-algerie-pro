@@ -115,7 +115,7 @@
 .pathway-irn{--path-color:#55d6a4;--path-bg:#153e36;--path-border:#287f65;--path-soft:rgba(85,214,164,.16)}
 .pathway-public{--path-color:#d6b5ff;--path-bg:#38294f;--path-border:#7955a6;--path-soft:rgba(214,181,255,.16)}
 .pathways-note{margin:13px 0 0;color:#8192a9;font-size:11px;line-height:1.45}
-@media(max-width:700px){.pathways{padding:14px}.pathway-grid{grid-template-columns:repeat(4,minmax(156px,1fr));overflow-x:auto;overscroll-behavior-x:contain;padding:2px 2px 10px;scroll-snap-type:x mandatory}.pathway-card{min-height:72px;scroll-snap-align:start}}
+@media(max-width:700px){.pathways{padding:12px}.pathway-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;overflow:visible;padding:2px 0;margin-top:12px}.pathway-card{min-width:0;min-height:92px;flex-direction:column;justify-content:center;gap:6px;padding:9px 3px;text-align:center}.pathway-symbol{width:30px;height:30px;border-radius:8px;font-size:18px}.pathway-symbol.fleur{font-size:14px}.pathway-card h3{margin:0;font-size:12px;line-height:1.2}.pathway-card p{font-size:10px;line-height:1.2}}
 
 
 /* Atelier d'expression orale — enregistrement local et transcription facultative */
