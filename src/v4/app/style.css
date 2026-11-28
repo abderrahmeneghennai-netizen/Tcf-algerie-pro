@@ -553,3 +553,40 @@ body.theme-day .drawer-theme:hover{background:#edf2f8!important}
 body.theme-day .drawer-divider,
 body.theme-day .drawer-heading{border-color:#d7deea!important}
 body.theme-day .drawer-divider{background:#d7deea!important}
+
+
+/* Harmonisation typographique et illustrations renforcées des compétences */
+body,body *:not(svg):not(path):not(circle):not(rect){
+  font-family:Arial,Helvetica,sans-serif!important;
+}
+.home-modules .module-card{
+  min-height:128px;
+}
+.home-modules .module-card .module-icon.skill-illustration{
+  width:52px;height:52px;min-width:52px;
+  border:1.5px solid #e5bd68;border-radius:13px;
+  background:linear-gradient(145deg,#1b4b7f,#102947);
+  color:#f2d38b;box-shadow:0 4px 12px rgba(0,0,0,.28);
+}
+.home-modules .module-card .module-icon.skill-illustration svg{
+  width:44px;height:44px;display:block;
+  fill:none;stroke:currentColor;stroke-width:2.6;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.home-modules .module-card .module-icon.skill-illustration svg rect{
+  fill:rgba(229,189,104,.10);
+}
+body.theme-day .home-modules .module-card .module-icon.skill-illustration{
+  background:linear-gradient(145deg,#fff8e8,#e8f0fb);
+  color:#8a641c;border-color:#c69b43;
+  box-shadow:0 3px 9px rgba(23,34,56,.12);
+}
+@media(max-width:380px){
+  .home-modules .module-card{min-height:120px}
+  .home-modules .module-card .module-icon.skill-illustration{
+    width:46px;height:46px;min-width:46px
+  }
+  .home-modules .module-card .module-icon.skill-illustration svg{
+    width:39px;height:39px
+  }
+}
