@@ -590,3 +590,32 @@ body.theme-day .home-modules .module-card .module-icon.skill-illustration{
     width:39px;height:39px
   }
 }
+
+
+/* Couleurs distinctes et cohérentes des quatre parcours TCF */
+.pathway-canada{
+  --path-color:#ff7180;--path-bg:#173b70;--path-border:#d34b5b;
+  --path-soft:rgba(255,113,128,.18);
+}
+.pathway-quebec{
+  --path-color:#e5bd68;--path-bg:#173f68;--path-border:#4d83b8;
+  --path-soft:rgba(229,189,104,.18);
+}
+.pathway-quebec .pathway-symbol.fleur{color:#e5bd68}
+.pathway-public{
+  --path-color:#ff8790;--path-bg:#263d69;--path-border:#d65a64;
+  --path-soft:rgba(255,255,255,.16);
+}
+.pathway-irn{
+  --path-color:#e5bd68;--path-bg:#24564d;--path-border:#4c9a7f;
+  --path-soft:rgba(229,189,104,.18);
+}
+.pathway-card{
+  background:linear-gradient(140deg,var(--path-bg),#081426 90%);
+}
+body.theme-day .pathway-canada{--path-color:#b52e42;--path-bg:#e5edf9;--path-border:#bd5260;--path-soft:#f9e4e7}
+body.theme-day .pathway-quebec{--path-color:#8a641c;--path-bg:#e4eef9;--path-border:#6287b2;--path-soft:#fff2d6}
+body.theme-day .pathway-public{--path-color:#b52e42;--path-bg:#e8edf7;--path-border:#bd5260;--path-soft:#fff}
+body.theme-day .pathway-irn{--path-color:#8a641c;--path-bg:#e2f0e9;--path-border:#5b9b80;--path-soft:#fff2d6}
+body.theme-day .pathway-card{background:linear-gradient(140deg,var(--path-bg),#fff 94%)}
+body.theme-day .pathway-card h3{color:#172238}
