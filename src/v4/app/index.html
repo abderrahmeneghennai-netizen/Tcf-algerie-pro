@@ -302,6 +302,16 @@
 
     <footer>TCF PRO V4.0 · Application indépendante de préparation</footer>
   </main>
+  <script>
+    (() => {
+      const splash = document.getElementById('startupSplash');
+      const dismiss = () => window.setTimeout(() => {
+        if (splash) { splash.classList.add('startup-splash--hide'); window.setTimeout(() => splash.remove(), 500); }
+      }, 1100);
+      if (document.readyState === 'complete') dismiss();
+      else window.addEventListener('load', dismiss, { once: true });
+    })();
+  </script>
   <script type="module" src="/main.js"></script>
 </body>
 </html>
