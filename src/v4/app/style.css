@@ -330,3 +330,18 @@ body.theme-day .drawer-divider{background:#d7deea}
 body.theme-day .menu-trigger{background:#fff;border-color:#cbd5e1}
 body.theme-day .secondary-button{color:#172238}
 @media(max-width:520px){.topbar{gap:9px}.menu-trigger{width:40px;height:40px}.edition{margin-right:auto}}
+
+/* Accueil épuré validé : bleu nuit et or */
+.home-modules{margin:12px 0 0;padding:0;background:transparent;border:0;border-radius:0}
+.home-modules h2{margin:0 0 10px;color:#e5bd68;font-size:13px;letter-spacing:.06em;text-align:center}
+.home-modules .module-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:0}
+.home-modules .module-card{min-width:0;min-height:116px;padding:8px 4px;gap:6px;align-items:center;justify-content:center;text-align:center;border:1px solid #3b6494;border-bottom:3px solid #e5bd68;border-left:1px solid #3b6494;border-radius:12px;background:linear-gradient(155deg,#123b70 0%,#0b2448 58%,#081426 100%);color:#f4f6fb;box-shadow:0 5px 12px rgba(0,0,0,.22)}
+.home-modules .module-card .module-icon{display:grid;place-items:center;width:31px;height:31px;margin:0;border:1px solid rgba(229,189,104,.5);border-radius:9px;background:rgba(229,189,104,.12);color:#f2d38b;font-size:17px;font-weight:900}
+.home-modules .module-card>span:not(.module-icon){display:block;width:100%;font-size:11px;font-weight:800;line-height:1.18;overflow-wrap:anywhere;word-break:normal}
+.home-modules .module-card small{display:none}
+.home-modules .module-card.active-module{border-color:#e5bd68;box-shadow:inset 0 0 0 1px #e5bd68,0 0 10px rgba(229,189,104,.2)}
+.home-modules .module-co,.home-modules .module-ce,.home-modules .module-ee,.home-modules .module-eo,.home-modules .module-gram{--module-color:#e5bd68;--module-bg:#123b70;--module-border:#e5bd68;--module-soft:rgba(229,189,104,.12)}
+.pathways{background:transparent;border:0;padding:0;margin:12px 0 10px}
+.pathway-grid{margin-top:0}
+footer{display:none}
+@media(max-width:380px){.app-shell{padding-left:9px;padding-right:9px}.home-modules .module-grid{gap:4px}.home-modules .module-card{min-height:108px;padding:6px 2px}.home-modules .module-card>span:not(.module-icon){font-size:10px}.home-modules .module-card .module-icon{width:27px;height:27px;font-size:15px}}
