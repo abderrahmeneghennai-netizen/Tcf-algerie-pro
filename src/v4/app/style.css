@@ -667,3 +667,17 @@ body.theme-day .pathway-grid .pathway-card h3{color:#172238!important}
 body.theme-day .pathway-grid .pathway-card p{color:var(--path-color)!important}
 body.theme-day .pathway-grid .pathway-symbol{background:var(--path-soft)!important;color:var(--path-color)!important;border-color:var(--path-border)!important}
 body.theme-day .pathway-grid .pathway-public .pathway-symbol{color:#fff!important;background:linear-gradient(135deg,#263d61 0 58%,#a72f40 58% 100%)!important}
+
+/* Écran de démarrage TCF PRO */
+.startup-splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;background:radial-gradient(circle at 50% 38%,#173b68 0%,#0b1c32 46%,#06101e 100%);color:#fff;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+.startup-splash--hide{opacity:0;visibility:hidden;pointer-events:none}
+.startup-emblem{width:142px;height:142px;filter:drop-shadow(0 10px 24px rgba(0,0,0,.38));animation:startup-appear .7s ease both}
+.startup-emblem svg{display:block;width:100%;height:100%}
+.startup-title{font-family:Arial,Helvetica,sans-serif;font-size:43px;font-weight:900;letter-spacing:3px;color:#fff;line-height:1}
+.startup-title span{color:#e5bd68}
+.startup-subtitle{font-family:Arial,Helvetica,sans-serif;font-size:10px;font-weight:700;letter-spacing:2px;color:#c5d0df;text-align:center}
+.startup-loader{width:116px;height:3px;border-radius:9px;background:rgba(229,189,104,.2);overflow:hidden;margin-top:12px}
+.startup-loader span{display:block;width:42%;height:100%;border-radius:9px;background:linear-gradient(90deg,#c99a45,#f2d38b);animation:startup-loading 1.15s ease-in-out infinite}
+@keyframes startup-loading{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
+@keyframes startup-appear{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.startup-emblem,.startup-loader span{animation:none}.startup-splash{transition:none}}
