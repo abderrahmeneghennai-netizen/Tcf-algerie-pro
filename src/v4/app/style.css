@@ -394,3 +394,21 @@ body.theme-day .answer-button{background:#fff;color:#172238;border-color:#c4d3e5
 body.theme-day .feedback{background:#edf3fa;color:#172238;border-color:#c4d3e5;border-left-color:#c69b43}
 body.theme-day .choice-button{background:#fff;color:#172238;border-color:#c4d3e5;border-bottom-color:#c69b43}
 body.theme-day .choice-button.selected{background:#e5bd68;color:#081426;border-color:#c69b43}
+
+
+/* Accueil simplifié : trois parcours visibles, palette Québec bleu nuit / blanc / or */
+.pathway-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pathway-canada,.pathway-irn,.pathway-public{
+  --path-color:#f4f6fb;
+  --path-bg:#123b70;
+  --path-border:#e5bd68;
+  --path-soft:rgba(229,189,104,.14);
+  border:1px solid #e5bd68;
+  border-bottom:3px solid #e5bd68;
+  background:linear-gradient(155deg,#123b70 0%,#0b2448 58%,#081426 100%);
+}
+.pathway-symbol{color:#f2d38b}
+@media(max-width:700px){
+  .pathway-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pathway-card{min-height:70px}
+}
