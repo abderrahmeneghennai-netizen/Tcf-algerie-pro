@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'dz.tcfalgerie.pro',
-  appName: 'TCF ALGÉRIE PRO',
+  appName: 'TCF PRO',
   webDir: 'dist'
 };
 
