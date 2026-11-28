@@ -345,3 +345,52 @@ body.theme-day .secondary-button{color:#172238}
 .pathway-grid{margin-top:0}
 footer{display:none}
 @media(max-width:380px){.app-shell{padding-left:9px;padding-right:9px}.home-modules .module-grid{gap:4px}.home-modules .module-card{min-height:108px;padding:6px 2px}.home-modules .module-card>span:not(.module-icon){font-size:10px}.home-modules .module-card .module-icon{width:27px;height:27px;font-size:15px}}
+
+
+/* Exercices : reprendre l'identité visuelle des cartes de modules */
+.exercise-panel{
+  background:linear-gradient(155deg,#123b70 0%,#0b2448 58%,#081426 100%);
+  border:1px solid #3b6494;border-bottom:3px solid #e5bd68;
+  border-radius:16px;box-shadow:0 7px 18px rgba(0,0,0,.2)
+}
+.exercise-panel .section-heading h2{color:#f4f6fb}
+.exercise-panel .eyebrow,.exercise-panel .chapter{color:#f2d38b}
+.level-chip{background:#e5bd68;color:#081426}
+.question-card{
+  background:linear-gradient(155deg,#102e56,#081426 90%);
+  border:1px solid #5275a0;border-radius:13px
+}
+.question-card h3{color:#f4f6fb}
+.answer-button{
+  min-height:54px;padding:14px 15px;
+  border:1px solid #3b6494;border-left:3px solid #e5bd68;
+  border-radius:11px;
+  background:linear-gradient(145deg,#12345f,#0b1d36);
+  color:#f4f6fb;transition:border-color .18s ease,background .18s ease
+}
+.answer-button:focus-visible{outline:2px solid #e5bd68;outline-offset:2px}
+.answer-button:not(:disabled):active{border-color:#e5bd68;background:#173b68}
+.answer-button.correct{border-color:#43b581;border-left-color:#43b581;background:#173d38}
+.answer-button.incorrect{border-color:#e06c75;border-left-color:#e06c75;background:#472a35}
+.feedback{
+  border:1px solid #5275a0;border-left:3px solid #e5bd68;
+  border-radius:11px;background:#102e56;color:#f4f6fb
+}
+.primary-button{
+  border:1px solid #f2d38b;border-radius:11px;
+  box-shadow:0 4px 10px rgba(0,0,0,.18)
+}
+.choice-button{
+  border:1px solid #3b6494;border-bottom:2px solid #e5bd68;
+  border-radius:10px;background:linear-gradient(145deg,#12345f,#0b1d36);
+  color:#f4f6fb
+}
+.choice-button.selected{border-color:#e5bd68;background:#e5bd68;color:#081426}
+.training-controls .control-label{color:#f2d38b}
+body.theme-day .exercise-panel{background:linear-gradient(155deg,#eaf1fa,#fff);border-color:#c4d3e5;border-bottom-color:#c69b43}
+body.theme-day .question-card{background:#f5f8fc;border-color:#c4d3e5}
+body.theme-day .question-card h3{color:#172238}
+body.theme-day .answer-button{background:#fff;color:#172238;border-color:#c4d3e5;border-left-color:#c69b43}
+body.theme-day .feedback{background:#edf3fa;color:#172238;border-color:#c4d3e5;border-left-color:#c69b43}
+body.theme-day .choice-button{background:#fff;color:#172238;border-color:#c4d3e5;border-bottom-color:#c69b43}
+body.theme-day .choice-button.selected{background:#e5bd68;color:#081426;border-color:#c69b43}
