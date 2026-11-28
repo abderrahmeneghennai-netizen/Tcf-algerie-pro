@@ -412,3 +412,17 @@ body.theme-day .choice-button.selected{background:#e5bd68;color:#081426;border-c
   .pathway-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
   .pathway-card{min-height:70px}
 }
+
+/* Mode jour : contraste renforcé pour les titres des exercices */
+body.theme-day .exercise-panel .section-heading h2,
+body.theme-day .exercise-panel .section-heading h3,
+body.theme-day .exercise-panel .eyebrow,
+body.theme-day .question-card h3,
+body.theme-day .question-card .question-title{
+  color:#172238;
+}
+body.theme-day .exercise-panel .section-heading p,
+body.theme-day .question-card p,
+body.theme-day .question-card small{
+  color:#40516a;
+}
