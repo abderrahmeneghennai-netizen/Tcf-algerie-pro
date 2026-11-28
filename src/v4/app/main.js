@@ -1339,4 +1339,58 @@ async function start() {
       String(error?.message || error));
   }
 }
+
+/* Menu latéral et préférence d'apparence */
+function initAppDrawer() {
+  const drawer = document.querySelector('#appDrawer');
+  const backdrop = document.querySelector('#drawerBackdrop');
+  const trigger = document.querySelector('#menuTrigger');
+  const close = document.querySelector('#drawerClose');
+  const themeToggle = document.querySelector('#themeToggle');
+  const themeLabel = document.querySelector('#themeLabel');
+  const themeIcon = document.querySelector('#themeIcon');
+  if (!drawer || !backdrop || !trigger) return;
+
+  const closeDrawer = () => {
+    drawer.classList.remove('is-open');
+    backdrop.hidden = true;
+    drawer.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+  };
+  const openDrawer = () => {
+    backdrop.hidden = false;
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+    trigger.setAttribute('aria-expanded', 'true');
+  };
+  trigger.addEventListener('click', openDrawer);
+  close?.addEventListener('click', closeDrawer);
+  backdrop.addEventListener('click', closeDrawer);
+  drawer.querySelectorAll('[data-menu-target]').forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      const target = document.getElementById(link.dataset.menuTarget);
+      closeDrawer();
+      target?.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+  });
+  const applyTheme = theme => {
+    document.body.classList.toggle('theme-day', theme === 'day');
+    if (themeLabel) themeLabel.textContent = theme === 'day' ? 'Passer en mode nuit' : 'Passer en mode jour';
+    if (themeIcon) themeIcon.textContent = theme === 'day' ? '☾' : '☼';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'day' ? '#f2f5fa' : '#081426');
+    try { localStorage.setItem('tcf-v4-theme', theme); } catch { /* stockage facultatif */ }
+  };
+  let savedTheme = 'night';
+  try { savedTheme = localStorage.getItem('tcf-v4-theme') || 'night'; } catch { /* thème nuit par défaut */ }
+  applyTheme(savedTheme);
+  themeToggle?.addEventListener('click', () => {
+    applyTheme(document.body.classList.contains('theme-day') ? 'night' : 'day');
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeDrawer();
+  });
+}
+initAppDrawer();
+
 start();
