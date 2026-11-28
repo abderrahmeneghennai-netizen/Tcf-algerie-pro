@@ -619,3 +619,51 @@ body.theme-day .pathway-public{--path-color:#b52e42;--path-bg:#e8edf7;--path-bor
 body.theme-day .pathway-irn{--path-color:#8a641c;--path-bg:#e2f0e9;--path-border:#5b9b80;--path-soft:#fff2d6}
 body.theme-day .pathway-card{background:linear-gradient(140deg,var(--path-bg),#fff 94%)}
 body.theme-day .pathway-card h3{color:#172238}
+
+
+/* Identité visuelle finale des quatre parcours TCF — nuit et jour */
+.pathway-grid .pathway-canada{
+  --path-color:#ff9aa5;--path-bg:#17365f;--path-border:#d9364c;--path-soft:rgba(217,54,76,.22);
+  background:linear-gradient(125deg,#173b70 0%,#102b50 68%,#351c31 100%);
+  border:1px solid #d9364c;border-bottom:3px solid #d9364c;
+}
+.pathway-grid .pathway-quebec{
+  --path-color:#f1d58e;--path-bg:#174985;--path-border:#6fa7ed;--path-soft:rgba(241,213,142,.2);
+  background:linear-gradient(135deg,#245da0 0%,#174985 58%,#102b50 100%);
+  border:1px solid #6fa7ed;border-bottom:3px solid #e5bd68;
+}
+.pathway-grid .pathway-quebec .pathway-symbol.fleur{color:#f1d58e}
+.pathway-grid .pathway-public{
+  --path-color:#fff;--path-bg:#14233e;--path-border:#d94b59;--path-soft:rgba(255,255,255,.15);
+  background:linear-gradient(110deg,#14233e 0%,#14233e 64%,#8f2938 100%);
+  border:1px solid #d94b59;border-bottom:3px solid #fff;
+}
+.pathway-grid .pathway-public .pathway-symbol{color:#fff;background:linear-gradient(135deg,#263d61 0 58%,#a72f40 58% 100%)}
+.pathway-grid .pathway-irn{
+  --path-color:#f0d58d;--path-bg:#164b3c;--path-border:#4caa80;--path-soft:rgba(240,213,141,.2);
+  background:linear-gradient(135deg,#176047 0%,#104335 65%,#0b2b29 100%);
+  border:1px solid #4caa80;border-bottom:3px solid #e5bd68;
+}
+.pathway-grid .pathway-card h3{color:#fff}
+.pathway-grid .pathway-card p{color:var(--path-color)}
+.pathway-grid .pathway-symbol{border:1px solid var(--path-border);background:var(--path-soft)}
+body.theme-day .pathway-grid .pathway-canada{
+  --path-color:#a92b3e;--path-bg:#f9e8eb;--path-border:#cf5968;--path-soft:#fff;
+  background:linear-gradient(125deg,#f9e8eb,#edf2fb)!important;border:1px solid #cf5968!important;border-bottom:3px solid #cf5968!important;
+}
+body.theme-day .pathway-grid .pathway-quebec{
+  --path-color:#765414;--path-bg:#e6effc;--path-border:#6b91c4;--path-soft:#fff7e5;
+  background:linear-gradient(135deg,#e6effc,#d7e6fb)!important;border:1px solid #6b91c4!important;border-bottom:3px solid #c69b43!important;
+}
+body.theme-day .pathway-grid .pathway-public{
+  --path-color:#a92b3e;--path-bg:#e9edf5;--path-border:#c45460;--path-soft:#fff;
+  background:linear-gradient(110deg,#e9edf5 0 68%,#f8e5e8 100%)!important;border:1px solid #c45460!important;border-bottom:3px solid #c45460!important;
+}
+body.theme-day .pathway-grid .pathway-irn{
+  --path-color:#176044;--path-bg:#e3f1e9;--path-border:#57977b;--path-soft:#fff7e5;
+  background:linear-gradient(135deg,#e3f1e9,#d4e9df)!important;border:1px solid #57977b!important;border-bottom:3px solid #c69b43!important;
+}
+body.theme-day .pathway-grid .pathway-card h3{color:#172238!important}
+body.theme-day .pathway-grid .pathway-card p{color:var(--path-color)!important}
+body.theme-day .pathway-grid .pathway-symbol{background:var(--path-soft)!important;color:var(--path-color)!important;border-color:var(--path-border)!important}
+body.theme-day .pathway-grid .pathway-public .pathway-symbol{color:#fff!important;background:linear-gradient(135deg,#263d61 0 58%,#a72f40 58% 100%)!important}
