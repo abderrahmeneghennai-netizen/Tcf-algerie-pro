@@ -944,3 +944,34 @@ body.theme-day :is(
   -webkit-text-fill-color:#e5bd68!important;
   text-shadow:0 0 8px rgba(229,189,104,.28);
 }
+
+
+/* Bannière Canada : photo panoramique sur toute la largeur derrière le texte */
+.canada-showcase{
+  min-height:270px;
+  padding:30px 26px!important;
+  background:#08182d!important;
+}
+.canada-showcase-image{
+  inset:0!important;
+  right:auto!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center 48%!important;
+  filter:saturate(1.12) contrast(1.04)!important;
+}
+.canada-showcase-shade{
+  inset:0!important;
+  background:linear-gradient(90deg,rgba(5,17,34,.88) 0%,rgba(5,17,34,.70) 48%,rgba(5,17,34,.42) 100%)!important;
+}
+.canada-showcase-copy{max-width:560px!important}
+@media(max-width:600px){
+  .canada-showcase{min-height:260px!important;padding:24px 18px!important}
+  .canada-showcase-image{width:100%!important;object-position:center center!important}
+  .canada-showcase-shade{background:linear-gradient(90deg,rgba(5,17,34,.82),rgba(5,17,34,.58))!important}
+  .canada-showcase-copy{max-width:100%!important}
+}
+@media(max-width:370px){
+  .canada-showcase{min-height:250px!important;padding:20px 16px!important}
+}
