@@ -722,3 +722,39 @@ body.theme-day .home-modules .module-ce .module-icon.skill-illustration{color:#6
 body.theme-day .home-modules .module-gram .module-icon.skill-illustration{color:#176da8;border-color:#6aa9d8;background:linear-gradient(145deg,#e3f5ff,#e2ebfb)}
 body.theme-day .home-modules .module-ee .module-icon.skill-illustration{color:#a65a17;border-color:#d89a57;background:linear-gradient(145deg,#fff0dc,#f8e6d8)}
 body.theme-day .home-modules .module-eo .module-icon.skill-illustration{color:#a73570;border-color:#d47aa8;background:linear-gradient(145deg,#ffe8f2,#f2e6f4)}
+
+
+/* Accueil immersif — paysage canadien intégré localement pour le mode hors ligne */
+.canada-showcase{
+  position:relative;isolation:isolate;display:flex;align-items:center;min-height:250px;
+  margin:20px 0 24px;padding:26px 34% 25px 24px;overflow:hidden;
+  border:1px solid rgba(229,189,104,.62);border-radius:22px;
+  background:linear-gradient(120deg,#07172d 0%,#102c4e 58%,#123d68 100%);
+  box-shadow:0 16px 34px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.09)
+}
+.canada-showcase-image{position:absolute;z-index:-2;right:0;top:0;width:38%;height:100%;object-fit:cover;object-position:18% 22%;filter:saturate(1.08) contrast(1.03)}
+.canada-showcase-shade{position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#08182d 0%,rgba(8,24,45,.98) 43%,rgba(8,24,45,.74) 62%,rgba(8,24,45,.08) 100%)}
+.canada-showcase-copy{position:relative;z-index:1;max-width:470px}
+.canada-showcase-kicker{display:inline-flex;align-items:center;gap:8px;margin-bottom:13px;color:#f2d38b;font-size:10px;font-weight:900;letter-spacing:.19em}
+.canada-showcase-kicker span{font-size:17px;filter:drop-shadow(0 0 7px rgba(255,255,255,.25))}
+.canada-showcase h1{margin:0;color:#fff;font-size:clamp(27px,5vw,42px);line-height:1.04;letter-spacing:-.035em;text-shadow:0 3px 18px rgba(0,0,0,.28)}
+.canada-showcase h1 em{color:#f0ce7e;font-style:normal}
+.canada-showcase-copy p{max-width:370px;margin:13px 0 17px;color:#d6e3f3;font-size:13px;line-height:1.65}
+.canada-showcase-foot{display:inline-flex;align-items:center;gap:9px;color:#f0ce7e;font-size:9px;font-weight:850;letter-spacing:.16em}
+.canada-showcase-foot i{width:4px;height:4px;border-radius:50%;background:#f0ce7e;box-shadow:0 0 8px #f0ce7e}
+.canada-showcase-glint{position:absolute;right:35%;top:-70px;width:180px;height:180px;border:1px solid rgba(229,189,104,.16);border-radius:50%;box-shadow:0 0 0 18px rgba(229,189,104,.035),0 0 0 38px rgba(229,189,104,.025);pointer-events:none}
+@media(max-width:600px){
+ .canada-showcase{min-height:242px;margin:15px 0 20px;padding:22px 30% 20px 18px;border-radius:18px}
+ .canada-showcase-image{width:43%;object-position:17% 20%}
+ .canada-showcase-shade{background:linear-gradient(90deg,#08182d 0%,rgba(8,24,45,.96) 43%,rgba(8,24,45,.66) 67%,rgba(8,24,45,.12) 100%)}
+ .canada-showcase h1{font-size:clamp(25px,7vw,34px)}
+ .canada-showcase-copy p{font-size:11px;line-height:1.5;margin:10px 0 13px}
+ .canada-showcase-kicker{font-size:8px;letter-spacing:.14em}
+ .canada-showcase-foot{font-size:8px}
+}
+@media(max-width:370px){
+ .canada-showcase{min-height:226px;padding-right:27%}
+ .canada-showcase-image{width:42%}
+ .canada-showcase-copy p{max-width:210px}
+}
+body.theme-day .canada-showcase{box-shadow:0 14px 30px rgba(18,43,75,.18)}
