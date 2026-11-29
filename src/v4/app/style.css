@@ -703,3 +703,22 @@ body:not(.theme-day) .module-grid .module-card.active-module{
   box-shadow:0 0 0 1px rgba(229,189,104,.16),0 10px 28px rgba(0,0,0,.28);
 }
 @media(hover:hover){body:not(.theme-day) .module-grid .module-card:hover{transform:translateY(-3px);border-color:#b89553;box-shadow:0 13px 30px rgba(0,0,0,.3)}}
+
+
+/* Illustrations existantes : couleurs vives, finition premium bleu nuit */
+body:not(.theme-day) .home-modules .module-co .module-icon.skill-illustration{color:#55d9e8;background:linear-gradient(145deg,#123f58,#10243b);border-color:#3a9eae}
+body:not(.theme-day) .home-modules .module-ce .module-icon.skill-illustration{color:#b9a1ff;background:linear-gradient(145deg,#30275a,#17233e);border-color:#806bd0}
+body:not(.theme-day) .home-modules .module-gram .module-icon.skill-illustration{color:#78c6ff;background:linear-gradient(145deg,#17456a,#142a47);border-color:#478fc4}
+body:not(.theme-day) .home-modules .module-ee .module-icon.skill-illustration{color:#ffbd78;background:linear-gradient(145deg,#65401f,#2b2630);border-color:#d18b4c}
+body:not(.theme-day) .home-modules .module-eo .module-icon.skill-illustration{color:#ff91bd;background:linear-gradient(145deg,#5a294d,#29223d);border-color:#c45c91}
+.home-modules .module-card .module-icon.skill-illustration svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.24))}
+.home-modules .module-co .module-icon.skill-illustration svg rect{fill:rgba(85,217,232,.16)}
+.home-modules .module-ce .module-icon.skill-illustration svg rect,.home-modules .module-ce .module-icon.skill-illustration svg circle{fill:rgba(185,161,255,.15)}
+.home-modules .module-gram .module-icon.skill-illustration svg rect{fill:rgba(120,198,255,.17)}
+.home-modules .module-ee .module-icon.skill-illustration svg rect{fill:rgba(255,189,120,.16)}
+.home-modules .module-eo .module-icon.skill-illustration svg rect,.home-modules .module-eo .module-icon.skill-illustration svg circle{fill:rgba(255,145,189,.16)}
+body.theme-day .home-modules .module-co .module-icon.skill-illustration{color:#087f91;border-color:#42b8c5;background:linear-gradient(145deg,#e3fbff,#d8edf8)}
+body.theme-day .home-modules .module-ce .module-icon.skill-illustration{color:#6745ae;border-color:#9c85d7;background:linear-gradient(145deg,#f0eaff,#e5eafa)}
+body.theme-day .home-modules .module-gram .module-icon.skill-illustration{color:#176da8;border-color:#6aa9d8;background:linear-gradient(145deg,#e3f5ff,#e2ebfb)}
+body.theme-day .home-modules .module-ee .module-icon.skill-illustration{color:#a65a17;border-color:#d89a57;background:linear-gradient(145deg,#fff0dc,#f8e6d8)}
+body.theme-day .home-modules .module-eo .module-icon.skill-illustration{color:#a73570;border-color:#d47aa8;background:linear-gradient(145deg,#ffe8f2,#f2e6f4)}
