@@ -884,3 +884,18 @@ body.theme-day :is(
 .brand-logo{width:min(390px,calc(100vw - 82px));max-width:100%;height:78px;flex:1 1 auto;filter:drop-shadow(0 0 10px rgba(75,160,255,.48)) drop-shadow(0 4px 12px rgba(0,0,0,.28))}
 .brand-version{display:none!important}
 @media(max-width:370px){.brand-logo{width:calc(100vw - 76px);height:70px}}
+
+
+/* Lettrage du logo : lueur animée douce et scintillement discret */
+.brand-logo text{
+  transform-box:fill-box;
+  transform-origin:center;
+  animation:brand-letter-glow 2.8s ease-in-out infinite;
+}
+.brand-logo text:nth-of-type(2){animation-delay:1.1s}
+@keyframes brand-letter-glow{
+  0%,100%{opacity:.88;filter:drop-shadow(0 0 2px rgba(124,244,255,.35))}
+  48%,58%{opacity:1;filter:drop-shadow(0 0 5px rgba(124,244,255,.95)) drop-shadow(0 0 12px rgba(103,124,255,.72))}
+  52%{opacity:.72;filter:drop-shadow(0 0 2px rgba(124,244,255,.25))}
+}
+@media(prefers-reduced-motion:reduce){.brand-logo text{animation:none;filter:drop-shadow(0 0 5px rgba(124,244,255,.55))}}
