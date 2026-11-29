@@ -899,3 +899,28 @@ body.theme-day :is(
   52%{opacity:.72;filter:drop-shadow(0 0 2px rgba(124,244,255,.25))}
 }
 @media(prefers-reduced-motion:reduce){.brand-logo text{animation:none;filter:drop-shadow(0 0 5px rgba(124,244,255,.55))}}
+
+
+/* Signature lumineuse raffinée du logo TCF PRO */
+.brand-logo text:first-of-type{
+  animation:brand-tcf-shimmer 3.6s ease-in-out infinite;
+}
+.brand-logo text:nth-of-type(2){
+  animation:brand-pro-shimmer 3.1s ease-in-out infinite;
+  animation-delay:.65s;
+}
+@keyframes brand-tcf-shimmer{
+  0%,100%{opacity:.92;filter:drop-shadow(0 0 3px rgba(124,244,255,.42)) drop-shadow(0 0 7px rgba(57,121,246,.24))}
+  45%{opacity:1;filter:drop-shadow(0 0 7px rgba(124,244,255,.95)) drop-shadow(0 0 16px rgba(57,121,246,.72))}
+  52%{opacity:.84;filter:drop-shadow(0 0 2px rgba(124,244,255,.25))}
+  60%{opacity:1;filter:drop-shadow(0 0 8px rgba(124,244,255,.9)) drop-shadow(0 0 18px rgba(57,121,246,.65))}
+}
+@keyframes brand-pro-shimmer{
+  0%,100%{opacity:.9;filter:drop-shadow(0 0 3px rgba(158,133,255,.45)) drop-shadow(0 0 7px rgba(124,244,255,.2))}
+  42%{opacity:1;filter:drop-shadow(0 0 7px rgba(184,160,255,.95)) drop-shadow(0 0 17px rgba(119,91,255,.75))}
+  49%{opacity:.78;filter:drop-shadow(0 0 2px rgba(184,160,255,.25))}
+  57%{opacity:1;filter:drop-shadow(0 0 8px rgba(184,160,255,.95)) drop-shadow(0 0 18px rgba(119,91,255,.7))}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand-logo text:first-of-type,.brand-logo text:nth-of-type(2){animation:none;opacity:1}
+}
