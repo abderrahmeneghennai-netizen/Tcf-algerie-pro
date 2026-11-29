@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173b68"/><stop offset=".55" stop-color="#0b1c32"/><stop offset="1" stop-color="#06101e"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e5bd68"/><stop offset="1" stop-color="#a9782d"/></linearGradient><radialGradient id="glow"><stop stop-color="#28517e" stop-opacity=".85"/><stop offset="1" stop-color="#081426" stop-opacity="0"/></radialGradient></defs>
-<rect width="1024" height="1024" rx="220" fill="url(#bg)"/><circle cx="512" cy="420" r="430" fill="url(#glow)"/><rect x="34" y="34" width="956" height="956" rx="194" fill="none" stroke="url(#gold)" stroke-width="12" opacity=".8"/>
-<circle cx="512" cy="420" r="292" fill="#0b1c32" stroke="url(#gold)" stroke-width="18"/><circle cx="512" cy="420" r="264" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
-<path d="M260 476 Q380 410 512 488 Q644 410 764 476 V650 Q634 584 512 666 Q390 584 260 650Z" fill="#102b50" stroke="url(#gold)" stroke-width="24" stroke-linejoin="round"/>
-<path d="M512 488V666" stroke="url(#gold)" stroke-width="17" stroke-linecap="round"/>
-<path d="M338 370 Q392 304 446 370 M578 370 Q632 304 686 370" fill="none" stroke="url(#gold)" stroke-width="20" stroke-linecap="round"/>
-<path d="M386 410 Q420 382 454 410 M570 410 Q604 382 638 410" fill="none" stroke="#f6e5bb" stroke-width="12" stroke-linecap="round" opacity=".9"/>
-<text x="512" y="820" text-anchor="middle" fill="#fff0bd" font-family="Arial,sans-serif" font-size="118" font-weight="900" letter-spacing="12">TCF PRO</text>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173b68"/><stop offset=".55" stop-color="#0b1c32"/><stop offset="1" stop-color="#06101e"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0bd"/><stop offset=".48" stop-color="#e5bd68"/><stop offset="1" stop-color="#a9782d"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#28517e" stop-opacity=".85"/><stop offset="1" stop-color="#081426" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+<circle cx="512" cy="410" r="430" fill="url(#glow)"/>
+<rect x="34" y="34" width="956" height="956" rx="194" fill="none" stroke="url(#gold)" stroke-width="12" opacity=".8"/>
+<circle cx="512" cy="410" r="292" fill="#0b1c32" stroke="url(#gold)" stroke-width="18"/>
+<circle cx="512" cy="410" r="264" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="5"/>
+<path d="M278 292 Q278 254 316 254 H708 Q746 254 746 292 V518 Q746 556 708 556 H518 L402 662 V556 H316 Q278 556 278 518Z" fill="#102b50" stroke="url(#gold)" stroke-width="23" stroke-linejoin="round"/>
+<path d="m385 414 91 91 184-195" fill="none" stroke="url(#gold)" stroke-width="48" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M360 704 Q512 762 664 704" fill="none" stroke="#4e9be8" stroke-width="22" stroke-linecap="round"/>
+<text x="512" y="855" text-anchor="middle" fill="#fff0bd" font-family="Arial,sans-serif" font-size="118" font-weight="900" letter-spacing="12">TCF PRO</text>
 </svg>
