@@ -758,3 +758,23 @@ body.theme-day .home-modules .module-eo .module-icon.skill-illustration{color:#a
  .canada-showcase-copy p{max-width:210px}
 }
 body.theme-day .canada-showcase{box-shadow:0 14px 30px rgba(18,43,75,.18)}
+
+/* En-tête permanent : le logo TCF PRO reste visible pendant toute la navigation */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:100;
+  margin-top:-22px;
+  padding:22px 0 12px;
+  background:rgba(8,20,38,.96);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  box-shadow:0 8px 20px rgba(0,0,0,.12);
+}
+body.theme-day .topbar{
+  background:rgba(246,248,252,.97);
+  box-shadow:0 8px 20px rgba(24,40,64,.08);
+}
+@media(max-width:480px){
+  .topbar{margin-top:-14px;padding:14px 0 10px}
+}
