@@ -924,3 +924,23 @@ body.theme-day :is(
 @media(prefers-reduced-motion:reduce){
   .brand-logo text:first-of-type,.brand-logo text:nth-of-type(2){animation:none;opacity:1}
 }
+
+
+/* Logo TCF PRO : retour au doré, lettrage horizontal */
+.brand-logo{
+  filter:drop-shadow(0 0 9px rgba(229,189,104,.30)) drop-shadow(0 4px 12px rgba(0,0,0,.30))!important;
+}
+.brand-logo text{
+  animation:none!important;
+  filter:drop-shadow(0 0 3px rgba(229,189,104,.28));
+}
+.startup-emblem svg{
+  filter:drop-shadow(0 0 10px rgba(229,189,104,.24));
+}
+.startup-title,
+.startup-title span{
+  color:#e5bd68!important;
+  background:none!important;
+  -webkit-text-fill-color:#e5bd68!important;
+  text-shadow:0 0 8px rgba(229,189,104,.28);
+}
