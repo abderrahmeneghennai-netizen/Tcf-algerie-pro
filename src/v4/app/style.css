@@ -681,3 +681,25 @@ body.theme-day .pathway-grid .pathway-public .pathway-symbol{color:#fff!importan
 @keyframes startup-loading{from{transform:translateX(-110%)}to{transform:translateX(260%)}}
 @keyframes startup-appear{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(prefers-reduced-motion:reduce){.startup-emblem,.startup-loader span{animation:none}.startup-splash{transition:none}}
+
+
+/* TCF PRO — finition bleu nuit élégante */
+body:not(.theme-day) .module-grid .module-card{
+  --module-color:#e5bd68;--module-bg:#14243b;--module-border:#344b68;--module-soft:rgba(229,189,104,.10);
+  background:linear-gradient(145deg,#172b45 0%,#0d1b2e 62%,#091525 100%);
+  border:1px solid #344b68;border-bottom:2px solid rgba(229,189,104,.62);
+  border-left:1px solid #344b68;border-radius:17px;
+  box-shadow:0 9px 24px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.035);
+}
+body:not(.theme-day) .module-grid .module-card .module-icon{
+  width:48px;height:48px;border:1px solid rgba(229,189,104,.35);
+  border-radius:14px;background:linear-gradient(145deg,rgba(229,189,104,.16),rgba(229,189,104,.045));
+  color:#f0d18a;box-shadow:0 5px 16px rgba(0,0,0,.18);
+}
+body:not(.theme-day) .module-grid .module-card>span:not(.module-icon){color:#f4f6fb;font-weight:750;letter-spacing:.005em}
+body:not(.theme-day) .module-grid .module-card small{color:#c7a968;font-size:10px;letter-spacing:.14em}
+body:not(.theme-day) .module-grid .module-card.active-module{
+  border-color:#cba85d;border-bottom-color:#e5bd68;
+  box-shadow:0 0 0 1px rgba(229,189,104,.16),0 10px 28px rgba(0,0,0,.28);
+}
+@media(hover:hover){body:not(.theme-day) .module-grid .module-card:hover{transform:translateY(-3px);border-color:#b89553;box-shadow:0 13px 30px rgba(0,0,0,.3)}}
