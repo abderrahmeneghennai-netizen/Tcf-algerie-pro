@@ -1,19 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
 <defs>
-  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174b83"/><stop offset=".52" stop-color="#09264b"/><stop offset="1" stop-color="#061329"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c9"/><stop offset=".35" stop-color="#f7d36f"/><stop offset=".72" stop-color="#d79a32"/><stop offset="1" stop-color="#fff0ad"/></linearGradient>
-  <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d0e8"/></linearGradient>
-  <radialGradient id="halo"><stop stop-color="#4a83bb" stop-opacity=".45"/><stop offset="1" stop-color="#081426" stop-opacity="0"/></radialGradient>
-  <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34246f"/><stop offset=".55" stop-color="#17275c"/><stop offset="1" stop-color="#08152f"/></linearGradient>
+ <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#dce8ff"/><stop offset="1" stop-color="#9fb8e8"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7cf4ff"/><stop offset="1" stop-color="#3979f6"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#627bff" stop-opacity=".55"/><stop offset="1" stop-color="#101b43" stop-opacity="0"/></radialGradient>
+ <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
 <rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
-<circle cx="512" cy="425" r="430" fill="url(#halo)"/>
-<rect x="34" y="34" width="956" height="956" rx="194" fill="none" stroke="url(#gold)" stroke-width="14"/>
-<circle cx="512" cy="425" r="310" fill="#071a34" stroke="url(#gold)" stroke-width="20" filter="url(#glow)"/>
-<circle cx="512" cy="425" r="282" fill="none" stroke="#fff" stroke-opacity=".13" stroke-width="5"/>
-<path d="M278 492 Q395 430 512 510 Q629 430 746 492 L746 625 Q629 565 512 650 Q395 565 278 625Z" fill="url(#silver)" stroke="url(#gold)" stroke-width="13" stroke-linejoin="round"/>
-<path d="M512 510V650" stroke="#b98531" stroke-width="12"/>
-<path d="M512 190 548 274 639 242 607 333 694 379 600 402 613 498 512 443 411 498 424 402 330 379 417 333 385 242 476 274Z" fill="url(#gold)" stroke="#fff0b5" stroke-width="8" stroke-linejoin="round"/>
-<path d="M350 700 Q512 755 674 700" fill="none" stroke="#3b91dc" stroke-width="14" stroke-linecap="round"/>
-<text x="512" y="855" text-anchor="middle" fill="url(#gold)" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="14">TCF PRO</text>
+<circle cx="512" cy="420" r="430" fill="url(#halo)"/>
+<rect x="34" y="34" width="956" height="956" rx="194" fill="none" stroke="url(#blue)" stroke-width="15"/>
+<circle cx="512" cy="430" r="310" fill="#101d46" stroke="url(#blue)" stroke-width="20" filter="url(#glow)"/>
+<path d="M278 555 Q395 490 512 570 Q629 490 746 555 L746 680 Q629 620 512 705 Q395 620 278 680Z" fill="url(#silver)" stroke="url(#blue)" stroke-width="14" stroke-linejoin="round"/>
+<path d="M512 570V705" stroke="#718ac5" stroke-width="12"/>
+<path d="M330 330 L512 250 L694 330 L512 410Z" fill="url(#silver)" stroke="url(#blue)" stroke-width="13" stroke-linejoin="round"/>
+<path d="M405 376V455 Q512 510 619 455V376" fill="none" stroke="url(#blue)" stroke-width="16" stroke-linejoin="round"/>
+<path d="M694 330V440" stroke="#dce8ff" stroke-width="12" stroke-linecap="round"/>
+<circle cx="694" cy="455" r="20" fill="#7cf4ff"/>
+<text x="512" y="865" text-anchor="middle" fill="url(#silver)" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="14">TCF PRO</text>
 </svg>
