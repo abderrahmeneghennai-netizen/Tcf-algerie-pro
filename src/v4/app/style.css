@@ -765,3 +765,115 @@ body.theme-day .canada-showcase{box-shadow:0 14px 30px rgba(18,43,75,.18)}
 .brand-logo{display:block;width:min(340px,calc(100vw - 125px));max-width:calc(100% - 48px);height:94px;flex:1 1 auto;filter:drop-shadow(0 0 9px rgba(75,160,255,.42)) drop-shadow(0 6px 15px rgba(0,0,0,.3));}
 .brand-version{flex:none;font-size:12px;letter-spacing:.08em;}
 @media(max-width:370px){.brand-lockup{gap:5px}.brand-logo{height:82px;width:min(300px,calc(100vw - 112px));max-width:calc(100% - 40px)}.brand-version{font-size:10px}}
+
+
+/* Finition lumineuse TCF PRO — halos bleu électrique, violet et argent */
+body:not(.theme-day) :is(
+  .module-grid .module-card,
+  .pathway-grid .pathway-card,
+  .canada-showcase,
+  .modules,
+  .pathways,
+  .exercise-panel,
+  .question-card,
+  .status-card,
+  .history-panel,
+  .history-entry,
+  .oral-panel,
+  .oral-productions,
+  .writing-panel,
+  .writing-correction-panel,
+  .audio-support,
+  .reading-support,
+  .exam-profile-details,
+  .bank-complete-panel,
+  .feedback-section,
+  .oral-prompt,
+  .oral-production-editor,
+  .writing-answer,
+  .writing-production-editor,
+  .feedback-message
+){
+  box-shadow:
+    0 0 0 1px rgba(133,151,255,.12),
+    0 0 16px rgba(78,137,255,.13),
+    0 0 27px rgba(151,105,255,.08),
+    inset 0 1px 0 rgba(225,235,255,.055);
+}
+body:not(.theme-day) :is(
+  .module-grid .module-card,
+  .pathway-grid .pathway-card,
+  .question-card,
+  .history-entry,
+  .oral-prompt,
+  .exam-profile-details,
+  .oral-production-editor
+){
+  border-color:rgba(145,160,255,.42);
+}
+body:not(.theme-day) :is(
+  .module-grid .module-card,
+  .pathway-grid .pathway-card,
+  .choice-button,
+  .answer-button,
+  .primary-button,
+  .secondary-button
+){
+  transition:box-shadow .2s ease,border-color .2s ease,transform .2s ease,filter .2s ease;
+}
+body:not(.theme-day) :is(
+  .module-grid .module-card,
+  .pathway-grid .pathway-card,
+  .choice-button,
+  .answer-button,
+  .secondary-button
+):focus-visible{
+  outline:2px solid #9b8cff;
+  outline-offset:3px;
+  box-shadow:0 0 0 3px rgba(111,145,255,.18),0 0 20px rgba(130,112,255,.28);
+}
+body:not(.theme-day) :is(
+  .module-grid .module-card,
+  .pathway-grid .pathway-card,
+  .choice-button,
+  .answer-button,
+  .secondary-button
+):active{
+  box-shadow:0 0 0 1px rgba(166,155,255,.35),0 0 20px rgba(86,144,255,.25);
+}
+body:not(.theme-day) .choice-button.selected,
+body:not(.theme-day) .answer-button.correct,
+body:not(.theme-day) .answer-button.incorrect{
+  box-shadow:0 0 14px rgba(111,145,255,.16),inset 0 1px 0 rgba(255,255,255,.08);
+}
+body.theme-day :is(
+  .module-grid .module-card,
+  .pathway-grid .pathway-card,
+  .canada-showcase,
+  .modules,
+  .pathways,
+  .exercise-panel,
+  .question-card,
+  .status-card,
+  .history-panel,
+  .history-entry,
+  .oral-panel,
+  .oral-productions,
+  .writing-panel,
+  .writing-correction-panel,
+  .audio-support,
+  .reading-support,
+  .exam-profile-details,
+  .bank-complete-panel,
+  .feedback-section,
+  .oral-prompt,
+  .oral-production-editor,
+  .writing-answer,
+  .writing-production-editor,
+  .feedback-message
+){
+  box-shadow:0 5px 18px rgba(65,105,190,.10),0 0 0 1px rgba(112,126,220,.10);
+}
+@media(prefers-reduced-motion:reduce){
+  body:not(.theme-day) :is(.module-grid .module-card,.pathway-grid .pathway-card,.choice-button,.answer-button,.primary-button,.secondary-button){transition:none}
+}
