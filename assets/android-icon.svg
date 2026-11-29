@@ -1,20 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34246f"/><stop offset=".55" stop-color="#17275c"/><stop offset="1" stop-color="#08152f"/></linearGradient>
- <linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="#dce8ff"/><stop offset="1" stop-color="#9fb8e8"/></linearGradient>
- <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7cf4ff"/><stop offset="1" stop-color="#3979f6"/></linearGradient>
- <radialGradient id="halo"><stop stop-color="#627bff" stop-opacity=".55"/><stop offset="1" stop-color="#101b43" stop-opacity="0"/></radialGradient>
- <filter id="glow" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="13" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
-<circle cx="512" cy="420" r="430" fill="url(#halo)"/>
-<rect x="34" y="34" width="956" height="956" rx="194" fill="none" stroke="url(#blue)" stroke-width="15"/>
-<circle cx="512" cy="430" r="310" fill="#101d46" stroke="url(#blue)" stroke-width="20" filter="url(#glow)"/>
-<path d="M278 555 Q395 490 512 570 Q629 490 746 555 L746 680 Q629 620 512 705 Q395 620 278 680Z" fill="url(#silver)" stroke="url(#blue)" stroke-width="14" stroke-linejoin="round"/>
-<path d="M512 570V705" stroke="#718ac5" stroke-width="12"/>
-<path d="M330 330 L512 250 L694 330 L512 410Z" fill="url(#silver)" stroke="url(#blue)" stroke-width="13" stroke-linejoin="round"/>
-<path d="M405 376V455 Q512 510 619 455V376" fill="none" stroke="url(#blue)" stroke-width="16" stroke-linejoin="round"/>
-<path d="M694 330V440" stroke="#dce8ff" stroke-width="12" stroke-linecap="round"/>
-<circle cx="694" cy="455" r="20" fill="#7cf4ff"/>
-<text x="512" y="865" text-anchor="middle" fill="url(#silver)" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="14">TCF PRO</text>
-</svg>
+<defs><linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b8"/><stop offset=".48" stop-color="#e5bd68"/><stop offset="1" stop-color="#a97827"/></linearGradient><radialGradient id="bg"><stop stop-color="#19385a"/><stop offset="1" stop-color="#071426"/></radialGradient><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="1024" height="1024" rx="220" fill="url(#bg)"/><rect x="34" y="34" width="956" height="956" rx="194" fill="none" stroke="url(#gold)" stroke-width="16"/>
+<circle cx="512" cy="430" r="310" fill="#101d35" stroke="url(#gold)" stroke-width="20" filter="url(#glow)"/>
+<path d="M278 555 Q395 490 512 570 Q629 490 746 555 L746 680 Q629 620 512 705 Q395 620 278 680Z" fill="url(#gold)" stroke="#bd8e3e" stroke-width="14" stroke-linejoin="round"/><path d="M512 570V705" stroke="#8b6429" stroke-width="12"/>
+<path d="M330 330 L512 250 L694 330 L512 410Z" fill="url(#gold)" stroke="#bd8e3e" stroke-width="13" stroke-linejoin="round"/><path d="M405 376V455 Q512 510 619 455V376" fill="none" stroke="#d9ad58" stroke-width="16"/><path d="M694 330V440" stroke="#f3d98f" stroke-width="12" stroke-linecap="round"/><circle cx="694" cy="455" r="20" fill="#e5bd68"/>
+<text x="512" y="865" text-anchor="middle" fill="url(#gold)" font-family="Arial,sans-serif" font-size="112" font-weight="900" letter-spacing="14">TCF PRO</text></svg>
