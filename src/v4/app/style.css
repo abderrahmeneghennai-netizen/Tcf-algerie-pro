@@ -759,9 +759,9 @@ body.theme-day .home-modules .module-eo .module-icon.skill-illustration{color:#a
 }
 body.theme-day .canada-showcase{box-shadow:0 14px 30px rgba(18,43,75,.18)}
 
-/* Logo agrandi dans l'en-tête d'origine — sans barre fixe */
+/* Logo d'en-tête : plus large horizontalement, hauteur maîtrisée */
 .topbar{position:static;top:auto;z-index:auto;margin-top:0;padding:12px 0 18px;background:transparent;box-shadow:none;}
 .brand-lockup{flex:1;min-width:0;justify-content:space-between;gap:8px;}
-.brand-logo{width:min(270px,calc(100vw - 123px));max-width:100%;height:auto;filter:drop-shadow(0 0 9px rgba(75,160,255,.42)) drop-shadow(0 6px 15px rgba(0,0,0,.3));}
-.brand-version{font-size:12px;letter-spacing:.08em;}
-@media(max-width:370px){.brand-lockup{gap:5px}.brand-logo{width:min(238px,calc(100vw - 112px))}.brand-version{font-size:10px}}
+.brand-logo{display:block;width:min(340px,calc(100vw - 125px));max-width:calc(100% - 48px);height:94px;flex:1 1 auto;filter:drop-shadow(0 0 9px rgba(75,160,255,.42)) drop-shadow(0 6px 15px rgba(0,0,0,.3));}
+.brand-version{flex:none;font-size:12px;letter-spacing:.08em;}
+@media(max-width:370px){.brand-lockup{gap:5px}.brand-logo{height:82px;width:min(300px,calc(100vw - 112px));max-width:calc(100% - 40px)}.brand-version{font-size:10px}}
