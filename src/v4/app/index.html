@@ -10,12 +10,14 @@
   <div class="startup-splash" id="startupSplash" role="status" aria-label="Démarrage de TCF PRO">
     <div class="startup-emblem" aria-hidden="true">
       <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <defs><linearGradient id="splashGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c9"/><stop offset=".45" stop-color="#f7d36f"/><stop offset="1" stop-color="#d79a32"/></linearGradient><linearGradient id="splashSilver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d0e8"/></linearGradient></defs>
-        <circle cx="100" cy="100" r="92" fill="#0b1c32" stroke="url(#splashGold)" stroke-width="5"/>
-        <path d="M43 111 Q72 94 100 115 Q128 94 157 111 V145 Q128 128 100 151 Q72 128 43 145Z" fill="url(#splashSilver)" stroke="url(#splashGold)" stroke-width="3" stroke-linejoin="round"/>
-        <path d="M100 115V151" stroke="#c18a32" stroke-width="2.5"/>
-        <path d="M100 26 111 52 139 42 129 70 156 84 127 91 131 120 100 103 69 120 73 91 44 84 71 70 61 42 89 52Z" fill="url(#splashGold)" stroke="#fff0b5" stroke-width="1.5" stroke-linejoin="round"/>
-      </svg>
+<defs><linearGradient id="splashBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7cf4ff"/><stop offset="1" stop-color="#3979f6"/></linearGradient><linearGradient id="splashSilver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9fb8e8"/></linearGradient></defs>
+<circle cx="100" cy="100" r="92" fill="#17204b" stroke="url(#splashBlue)" stroke-width="5"/>
+<path d="M43 112 Q72 95 100 116 Q128 95 157 112 V146 Q128 129 100 152 Q72 129 43 146Z" fill="url(#splashSilver)" stroke="url(#splashBlue)" stroke-width="3" stroke-linejoin="round"/>
+<path d="M100 116V152" stroke="#718ac5" stroke-width="2.5"/>
+<path d="M39 62 L100 35 L161 62 L100 89Z" fill="url(#splashSilver)" stroke="url(#splashBlue)" stroke-width="3" stroke-linejoin="round"/>
+<path d="M65 74V101 Q100 121 135 101V74" fill="none" stroke="url(#splashBlue)" stroke-width="5"/>
+<path d="M161 62V102" stroke="#dce8ff" stroke-width="4" stroke-linecap="round"/><circle cx="161" cy="108" r="6" fill="#7cf4ff"/>
+</svg>
     </div>
     <div class="startup-title">TCF <span>PRO</span></div>
     <div class="startup-subtitle">PRÉPARATION AUX TESTS DE FRANÇAIS</div>
@@ -24,23 +26,25 @@
   <main class="app-shell" id="top">
     <header class="topbar">
       <button class="menu-trigger" id="menuTrigger" type="button" aria-label="Ouvrir le menu" aria-controls="appDrawer" aria-expanded="false"><span></span><span></span><span></span></button>
-      <div class="brand-lockup" role="img" aria-label="Logo TCF PRO : bulle de dialogue et coche dorées sur fond bleu nuit">
-        <svg class="brand-logo" viewBox="0 0 380 132" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <div class="brand-lockup" role="img" aria-label="Logo TCF PRO : toque universitaire et livre ouvert en bleu et argent">
+        <svg class="brand-logo" viewBox="0 0 380 132" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
-  <linearGradient id="brandNavy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174b83"/><stop offset=".55" stop-color="#09264b"/><stop offset="1" stop-color="#061329"/></linearGradient>
-  <linearGradient id="brandGold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5c9"/><stop offset=".35" stop-color="#f7d36f"/><stop offset=".7" stop-color="#d79a32"/><stop offset="1" stop-color="#fff0ad"/></linearGradient>
-  <linearGradient id="brandSilver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#b9d0e8"/></linearGradient>
-  <filter id="brandGlow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="brandNavy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34246f"/><stop offset=".55" stop-color="#17275c"/><stop offset="1" stop-color="#08152f"/></linearGradient>
+ <linearGradient id="brandBlue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7cf4ff"/><stop offset="1" stop-color="#3979f6"/></linearGradient>
+ <linearGradient id="brandSilver" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9fb8e8"/></linearGradient>
 </defs>
-<rect x="3" y="3" width="374" height="126" rx="24" fill="url(#brandNavy)" stroke="url(#brandGold)" stroke-width="3"/>
-<circle cx="67" cy="66" r="53" fill="#071a34" stroke="url(#brandGold)" stroke-width="4" filter="url(#brandGlow)"/>
-<path d="M28 71 Q48 61 67 79 Q86 61 106 71 L106 89 Q86 79 67 97 Q48 79 28 89Z" fill="url(#brandSilver)" stroke="url(#brandGold)" stroke-width="2"/>
-<path d="M67 31 73 44 87 39 82 53 96 60 80 64 82 79 67 70 52 79 54 64 38 60 52 53 47 39 61 44Z" fill="url(#brandGold)" stroke="#fff0b5" stroke-width="1.2"/>
-<path d="M67 70V96" stroke="#d69d38" stroke-width="2"/>
+<rect x="3" y="3" width="374" height="126" rx="24" fill="url(#brandNavy)" stroke="url(#brandBlue)" stroke-width="3"/>
+<circle cx="67" cy="66" r="53" fill="#101d46" stroke="url(#brandBlue)" stroke-width="4"/>
+<path d="M28 76 Q48 66 67 83 Q86 66 106 76 L106 94 Q86 84 67 102 Q48 84 28 94Z" fill="url(#brandSilver)" stroke="url(#brandBlue)" stroke-width="2"/>
+<path d="M67 83V101" stroke="#718ac5" stroke-width="2"/>
+<path d="M26 43 L67 25 L108 43 L67 61Z" fill="url(#brandSilver)" stroke="url(#brandBlue)" stroke-width="2"/>
+<path d="M44 49V67 Q67 80 90 67V49" fill="none" stroke="url(#brandBlue)" stroke-width="3"/>
+<path d="M108 43V70" stroke="#dce8ff" stroke-width="2.5" stroke-linecap="round"/>
+<circle cx="108" cy="75" r="4" fill="#7cf4ff"/>
 <text x="132" y="70" fill="url(#brandSilver)" font-family="Arial,sans-serif" font-size="58" font-weight="900" letter-spacing="1">TCF</text>
-<text x="136" y="111" fill="url(#brandGold)" font-family="Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="5">PRO</text>
-<path d="M128 82H350" stroke="url(#brandGold)" stroke-width="2.5"/>
-<path d="M126 119 Q238 129 353 119" fill="none" stroke="#2d83d2" stroke-width="2"/>
+<text x="136" y="111" fill="url(#brandBlue)" font-family="Arial,sans-serif" font-size="34" font-weight="900" letter-spacing="5">PRO</text>
+<path d="M128 82H350" stroke="url(#brandBlue)" stroke-width="2.5"/>
+<path d="M126 119 Q238 129 353 119" fill="none" stroke="#667eea" stroke-width="2"/>
 </svg>
         <span class="brand-version">V4.0</span>
       </div>
