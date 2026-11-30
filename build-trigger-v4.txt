@@ -1,1 +1,0 @@
-Déclenchement de la compilation Android V4.0 via GitHub Actions.
