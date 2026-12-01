@@ -7,7 +7,14 @@ export class ExerciseService {
     this.database = database;
   }
 
-  async getNextBatch({ moduleId, level, limit = 10, premiumAccess = false, wrapAtEnd = true }) {
+  async getNextBatch({
+    moduleId,
+    level,
+    limit = 10,
+    premiumAccess = false,
+    wrapAtEnd = true,
+    excludeBulkPacks = false
+  }) {
     if (!Number.isInteger(moduleId) || moduleId <= 0) {
       throw new TypeError('moduleId doit être un entier positif.');
     }
@@ -26,13 +33,17 @@ export class ExerciseService {
     );
     const cursor = cursorResult.values?.[0] ?? null;
 
+    const excludeFlag = excludeBulkPacks ? 1 : 0;
+    const premiumFlag = premiumAccess ? 1 : 0;
+
     const baseSql = `SELECT e.*, p.code AS pack_code, p.is_premium
       FROM exercices e
       INNER JOIN packs p ON p.id = e.pack_id
       WHERE e.module_id = ?
         AND e.niveau = ?
         AND e.is_archived = 0
-        AND (? = 1 OR p.is_premium = 0)`;
+        AND (? = 1 OR p.is_premium = 0)
+        AND (? = 0 OR p.code NOT IN ('pack_v4_lot_002', 'pack_v4_lot_003'))`;
 
     let rows = [];
     if (cursor) {
@@ -41,23 +52,29 @@ export class ExerciseService {
           AND (e.shuffle_key > ? OR (e.shuffle_key = ? AND e.id > ?))
           ORDER BY e.shuffle_key ASC, e.id ASC
           LIMIT ?`,
-        [moduleId, level, premiumAccess ? 1 : 0,
-          cursor.last_shuffle_key, cursor.last_shuffle_key, cursor.last_id, limit]
+        [
+          moduleId,
+          level,
+          premiumFlag,
+          excludeFlag,
+          cursor.last_shuffle_key,
+          cursor.last_shuffle_key,
+          cursor.last_id,
+          limit
+        ]
       );
       rows = next.values ?? [];
     } else {
       const first = await this.database.query(
         `${baseSql} ORDER BY e.shuffle_key ASC, e.id ASC LIMIT ?`,
-        [moduleId, level, premiumAccess ? 1 : 0, limit]
+        [moduleId, level, premiumFlag, excludeFlag, limit]
       );
       rows = first.values ?? [];
     }
 
-    // Le mode circulaire reste disponible par défaut. Le parcours d'entraînement
-    // peut demander un arrêt réel en fin de banque pour afficher le message de fin.
     if (wrapAtEnd && rows.length < limit) {
       const remaining = limit - rows.length;
-      const wrapParams = [moduleId, level, premiumAccess ? 1 : 0];
+      const wrapParams = [moduleId, level, premiumFlag, excludeFlag];
       let wrapCondition = '';
       if (cursor) {
         wrapCondition = ` AND (e.shuffle_key < ? OR (e.shuffle_key = ? AND e.id <= ?))`;
@@ -95,14 +112,15 @@ export class ExerciseService {
     return rows;
   }
 
-  async getAvailableCount({ moduleId, level, premiumAccess = false }) {
+  async getAvailableCount({ moduleId, level, premiumAccess = false, excludeBulkPacks = false }) {
     const result = await this.database.query(
       `SELECT COUNT(*) AS total
        FROM exercices e
        INNER JOIN packs p ON p.id = e.pack_id
        WHERE e.module_id = ? AND e.niveau = ? AND e.is_archived = 0
-         AND (? = 1 OR p.is_premium = 0)`,
-      [moduleId, level, premiumAccess ? 1 : 0]
+         AND (? = 1 OR p.is_premium = 0)
+         AND (? = 0 OR p.code NOT IN ('pack_v4_lot_002', 'pack_v4_lot_003'))`,
+      [moduleId, level, premiumAccess ? 1 : 0, excludeBulkPacks ? 1 : 0]
     );
     return Number(result.values?.[0]?.total ?? 0);
   }

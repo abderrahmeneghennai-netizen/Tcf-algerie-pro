@@ -57,9 +57,9 @@ function applySpellingRules(input, findings) {
 
 function cleanPunctuation(input, findings) {
   let output = input.replace(/ {2,}/g, ' ');
-  output = output.replace(/\s+([,;.!?])/g, '$1');
-  output = output.replace(/([,;:!?])(?=\S)/g, '$1 ');
-  output = output.replace(/([.!?])([A-Za-zÀ-ÖØ-öø-ÿ])/g, '$1 $2');
+  output = output.replace(/\s+([,.])/g, '$1');
+  output = output.replace(/([,])(?=\p{L})/gu, '$1 ');
+  output = output.replace(/([.!?])(?=\p{L})/gu, '$1 ');
   const before = input.trim();
   if (output.trim() !== before && !findings.some((item) => item.type === 'Ponctuation')) {
     findings.push({
@@ -102,7 +102,7 @@ function evaluate(text, subject) {
   }
 
   const structureLabel = paragraphs.length >= 2 ? 'Organisation visible' : (sentences.length >= 4 ? 'À structurer' : 'À développer');
-  const structureDetail = paragraphs >= 2
+  const structureDetail = paragraphs.length >= 2
     ? paragraphs.length + ' paragraphes repérés.'
     : 'Séparez l’introduction, les idées principales et la conclusion en paragraphes.';
 

@@ -6,18 +6,21 @@
   "scripts": {
     "build": "vite build",
     "test:sqlite": "python3 tests/sqlite_schema_test.py",
+    "test:services": "node --experimental-sqlite tests/v4_services_test.mjs",
     "audit:content": "node scripts/audit-exercise-banks.mjs"
   },
   "dependencies": {
     "@capacitor/core": "^6.2.0",
     "@capacitor/android": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.0",
     "@capacitor-community/sqlite": "6.0.2",
     "@capacitor-community/speech-recognition": "6.0.1",
-    "@capacitor-community/text-to-speech": "4.0.2"
+    "@capacitor-community/text-to-speech": "^6.0.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^6.2.0",
     "typescript": "^5.6.3",
     "vite": "5.4.14"
-  }
+  },
+  "type": "module"
 }

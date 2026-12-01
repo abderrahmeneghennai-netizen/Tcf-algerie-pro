@@ -8,14 +8,47 @@ import { BATCH_003 } from '../data/batch-003.js';
 import { BATCH_004_EDITORIAL_60 } from '../data/batch-004-editorial-60.js';
 import { BATCH_004_EDITORIAL } from '../data/batch-004-editorial.js';
 import { BATCH_005 } from '../data/batch-005.js';
+import { BATCH_006 } from '../data/batch-006-a1-c2-bridge.js';
+
+const PACK_CHECKSUMS = {
+  lot001: 'tcf-v4-lot-001-30-items',
+  lot002: 'tcf-v4-lot-002-500-ce-items',
+  lot003: 'tcf-v4-lot-003-500-gram-vocab-v2',
+  lot004: 'tcf-v4-lot-004-100-editorial-items',
+  lot005: 'tcf-v4-lot-005-100-multi-competences',
+  lot006: 'tcf-v4-lot-006-a1-c2-bridge-v1'
+};
 
 export class ExercisePackImportService {
   constructor(database) {
     this.database = database;
   }
 
+  async #isPackCurrent(packCode, checksum, expectedExercises, expectedSubjects = 0) {
+    const result = await this.database.query(
+      `SELECT p.id,
+              (SELECT COUNT(*) FROM pack_versions pv WHERE pv.pack_id = p.id AND pv.checksum = ?) AS has_checksum,
+              (SELECT COUNT(*) FROM exercices e WHERE e.pack_id = p.id) AS ex_count,
+              (SELECT COUNT(*) FROM sujets_expression s WHERE s.pack_id = p.id) AS sub_count
+       FROM packs p
+       WHERE p.code = ?
+       LIMIT 1`,
+      [checksum, packCode]
+    );
+    const row = result.values?.[0];
+    return Boolean(
+      row &&
+      Number(row.has_checksum) > 0 &&
+      Number(row.ex_count) === expectedExercises &&
+      Number(row.sub_count) === expectedSubjects
+    );
+  }
+
   async importInitialBatch() {
     const data = BATCH_001;
+    if (await this.#isPackCurrent(data.code, PACK_CHECKSUMS.lot001, data.exercises.length, 0)) {
+      return { code: data.code, imported: data.exercises.length, expected: data.exercises.length, skipped: true };
+    }
     const moduleRows = await this.database.query(
       "SELECT id, code FROM modules WHERE code IN ('GRAM','CE')"
     );
@@ -83,6 +116,9 @@ export class ExercisePackImportService {
   }
   async importSecondBatch() {
     const data = BATCH_002;
+    if (await this.#isPackCurrent(data.code, PACK_CHECKSUMS.lot002, 500, 0)) {
+      return { code: data.code, imported: 500, expected: 500, skipped: true };
+    }
     const moduleResult = await this.database.query(
       "SELECT id FROM modules WHERE code='CE' LIMIT 1"
     );
@@ -154,6 +190,9 @@ export class ExercisePackImportService {
 
   async importThirdBatch() {
     const data = BATCH_003;
+    if (await this.#isPackCurrent(data.code, PACK_CHECKSUMS.lot003, 500, 0)) {
+      return { code: data.code, imported: 500, expected: 500, skipped: true };
+    }
     if (data.exercises.length !== 500) {
       throw new Error('Le lot 003 doit contenir exactement 500 exercices.');
     }
@@ -184,7 +223,14 @@ export class ExercisePackImportService {
       if (!packId) throw new Error('Impossible de créer le pack du lot 003.');
       await db.run(
         "INSERT OR IGNORE INTO pack_versions (pack_id,version_number,checksum) VALUES (?,?,?)",
-        [packId, 1, 'tcf-v4-lot-003-500-gram-vocab']
+        [packId, 2, PACK_CHECKSUMS.lot003]
+      );
+      await db.run(
+        `UPDATE exercices
+         SET enonce = REPLACE(enonce, 'C''est le collègue avec ___ je travaille.', 'C''est l’outil informatique avec ___ je travaille.'),
+             explication = ?
+         WHERE pack_id = ? AND enonce LIKE '%C''est le collègue avec ___ je travaille.%'`,
+        ['Pour une chose après une préposition (« avec »), on emploie « lequel » (pour une personne, on préfère « qui »).', packId]
       );
       let ordinal = 0;
       for (const item of data.exercises) {
@@ -213,6 +259,9 @@ export class ExercisePackImportService {
 
 
   async importFourthBatch() {
+    if (await this.#isPackCurrent('pack_v4_lot_004', PACK_CHECKSUMS.lot004, 80, 20)) {
+      return { code: 'pack_v4_lot_004', imported: 100, skipped: true };
+    }
     const data = BATCH_004_EDITORIAL_60;
     const expected = { ce: 20, co: 20, ee: 10, eo: 10 };
     if (BATCH_004_EDITORIAL.exercises.length !== 40) {
@@ -384,6 +433,9 @@ export class ExercisePackImportService {
 
   async importFifthBatch() {
     const data = BATCH_005;
+    if (await this.#isPackCurrent(data.code, PACK_CHECKSUMS.lot005, 74, 26)) {
+      return { code: data.code, imported: 100, skipped: true };
+    }
     const expected = { ce: 25, co: 25, ee: 13, eo: 13, editorial: 24 };
     for (const [key, count] of Object.entries(expected)) {
       if (!Array.isArray(data[key]) || data[key].length !== count) throw new Error('Lot 005 invalide : ' + key);
@@ -466,4 +518,169 @@ export class ExercisePackImportService {
     return { code: packCode, imported: 100, breakdown: totals };
   }
 
+  async importSixthBatch() {
+    const data = BATCH_006;
+    const expectedQcm = data.qcm.length;
+    const expectedSubjects = data.ee.length + data.eo.length;
+    if (await this.#isPackCurrent(data.code, PACK_CHECKSUMS.lot006, expectedQcm, expectedSubjects)) {
+      return { code: data.code, imported: expectedQcm + expectedSubjects, skipped: true };
+    }
+
+    const allIds = [...data.qcm.map((x) => x.id), ...data.ee.map((x) => x.id), ...data.eo.map((x) => x.id)];
+    if (new Set(allIds).size !== allIds.length) {
+      throw new Error('Identifiants dupliqués dans le lot 006.');
+    }
+
+    for (const item of data.qcm) {
+      if (
+        !item.id ||
+        !['GRAM', 'CE', 'CO'].includes(item.module) ||
+        !['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(item.level) ||
+        !item.prompt ||
+        !item.explanation ||
+        !Array.isArray(item.options) ||
+        item.options.length !== 4 ||
+        new Set(item.options).size !== 4 ||
+        !item.options.includes(item.answer)
+      ) {
+        throw new Error('QCM invalide dans le lot 006 : ' + (item.id ?? 'sans ID'));
+      }
+      if (item.module === 'CE' && !item.supportText) {
+        throw new Error('Support CE manquant dans le lot 006 : ' + item.id);
+      }
+      if (item.module === 'CO' && !item.transcript) {
+        throw new Error('Transcription CO manquante dans le lot 006 : ' + item.id);
+      }
+    }
+
+    for (const item of data.ee) {
+      if (
+        !item.id ||
+        !['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(item.level) ||
+        !item.task ||
+        !(item.minWords > 0 && item.maxWords >= item.minWords && item.timeMinutes > 0) ||
+        !Array.isArray(item.criteria) ||
+        item.criteria.reduce((sum, c) => sum + Number(c.points || 0), 0) !== 20
+      ) {
+        throw new Error('Sujet EE invalide dans le lot 006 : ' + (item.id ?? 'sans ID'));
+      }
+    }
+
+    for (const item of data.eo) {
+      if (
+        !item.id ||
+        !['A1', 'A2', 'B1', 'B2', 'C1', 'C2'].includes(item.level) ||
+        !item.task ||
+        !(item.durationMinutes > 0) ||
+        !Array.isArray(item.criteria) ||
+        item.criteria.reduce((sum, c) => sum + Number(c.points || 0), 0) !== 20
+      ) {
+        throw new Error('Sujet EO invalide dans le lot 006 : ' + (item.id ?? 'sans ID'));
+      }
+    }
+
+    const modules = await this.database.query(
+      "SELECT id, code FROM modules WHERE code IN ('GRAM','CE','CO','EE','EO') AND is_active=1"
+    );
+    const moduleIds = Object.fromEntries((modules.values ?? []).map((row) => [row.code, row.id]));
+    for (const code of ['GRAM', 'CE', 'CO', 'EE', 'EO']) {
+      if (!moduleIds[code]) throw new Error('Module non initialisé avant le lot 006 : ' + code);
+    }
+
+    const packCode = data.code;
+    await this.database.transaction(async (db) => {
+      await db.run(
+        "INSERT OR IGNORE INTO packs (code,name,is_premium,description) VALUES (?,?,0,?)",
+        [packCode, data.name, data.description]
+      );
+      const packResult = await db.query("SELECT id FROM packs WHERE code=? LIMIT 1", [packCode]);
+      const packId = packResult.values?.[0]?.id;
+      if (!packId) throw new Error('Impossible de créer le pack du lot 006.');
+      await db.run(
+        "INSERT OR IGNORE INTO pack_versions (pack_id,version_number,checksum) VALUES (?,?,?)",
+        [packId, 1, PACK_CHECKSUMS.lot006]
+      );
+
+      for (let i = 0; i < data.qcm.length; i += 1) {
+        const item = data.qcm[i];
+        let supportId = null;
+        let audioId = null;
+
+        if (item.module === 'CE') {
+          const code = item.id.toLowerCase();
+          await db.run(
+            "INSERT OR IGNORE INTO supports_ecrits (pack_id,stable_code,titre,texte_contenu,source,is_archived) VALUES (?,?,?,?,?,0)",
+            [packId, code, item.supportTitle || item.chapter, item.supportText, 'Pont pédagogique A1–C2 — TCF ALGÉRIE PRO']
+          );
+          const supRes = await db.query("SELECT id FROM supports_ecrits WHERE pack_id=? AND stable_code=? LIMIT 1", [packId, code]);
+          supportId = supRes.values?.[0]?.id;
+          if (!supportId) throw new Error('Support CE absent lot 006 : ' + item.id);
+        }
+
+        if (item.module === 'CO') {
+          const code = item.id.toLowerCase();
+          const duration = Math.max(15, Math.ceil(item.transcript.trim().split(/\s+/).length / 2.2));
+          await db.run(
+            "INSERT OR IGNORE INTO fichiers_audio (pack_id,stable_code,chemin_fichier,duree_secondes,transcription,is_archived) VALUES (?,?,?,?,?,0)",
+            [packId, code, 'tts://fr-FR/' + code, duration, item.transcript]
+          );
+          const audRes = await db.query("SELECT id FROM fichiers_audio WHERE pack_id=? AND stable_code=? LIMIT 1", [packId, code]);
+          audioId = audRes.values?.[0]?.id;
+          if (!audioId) throw new Error('Audio CO absent lot 006 : ' + item.id);
+        }
+
+        await db.run(
+          `INSERT OR IGNORE INTO exercices
+            (stable_id,pack_id,module_id,support_ecrit_id,audio_id,chapitre,niveau,difficulte,shuffle_key,
+             enonce,options_json,bonne_reponse,explication,is_archived)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0)`,
+          [
+            item.id,
+            packId,
+            moduleIds[item.module],
+            supportId,
+            audioId,
+            item.chapter,
+            item.level,
+            item.difficulty,
+            50000 + i + 1,
+            item.prompt,
+            JSON.stringify(item.options),
+            item.answer,
+            item.explanation
+          ]
+        );
+      }
+
+      for (const item of data.ee) {
+        await db.run(
+          `INSERT OR IGNORE INTO sujets_expression
+            (pack_id,stable_code,module_id,niveau,consigne,duree_minutes,nb_mots_attendu,grille_evaluation_json,is_archived)
+           VALUES (?,?,?,?,?,?,?,?,0)`,
+          [packId, item.id, moduleIds.EE, item.level, item.task, item.timeMinutes, `${item.minWords}-${item.maxWords} mots`, JSON.stringify(item.criteria)]
+        );
+      }
+
+      for (const item of data.eo) {
+        await db.run(
+          `INSERT OR IGNORE INTO sujets_expression
+            (pack_id,stable_code,module_id,niveau,consigne,duree_minutes,nb_mots_attendu,grille_evaluation_json,is_archived)
+           VALUES (?,?,?,?,?,?,?,?,0)`,
+          [packId, item.id, moduleIds.EO, item.level, item.task, item.durationMinutes, null, JSON.stringify(item.criteria)]
+        );
+      }
+    });
+
+    const verify = await this.database.query(
+      `SELECT
+         (SELECT COUNT(*) FROM exercices WHERE pack_id=(SELECT id FROM packs WHERE code=?)) AS qcm,
+         (SELECT COUNT(*) FROM sujets_expression WHERE pack_id=(SELECT id FROM packs WHERE code=?)) AS subjects`,
+      [packCode, packCode]
+    );
+    const totals = verify.values?.[0] ?? {};
+    if (Number(totals.qcm) !== expectedQcm || Number(totals.subjects) !== expectedSubjects) {
+      throw new Error('Vérification du lot 006 échouée : ' + JSON.stringify(totals));
+    }
+    return { code: packCode, imported: expectedQcm + expectedSubjects, breakdown: totals };
+  }
 }

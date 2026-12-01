@@ -1,5 +1,7 @@
 import './style.css';
 import schemaSql from '../../../database/schema-v4.sql?raw';
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory } from '@capacitor/filesystem';
 import { sqliteDatabase } from '../database/SQLiteDatabase.js';
 import { ExerciseService } from '../services/ExerciseService.js';
 import { ProgressService } from '../services/ProgressService.js';
@@ -13,12 +15,14 @@ import { TextToSpeech } from '@capacitor-community/text-to-speech';
 import { SpeechRecognition as NativeSpeechRecognition } from '@capacitor-community/speech-recognition';
 
 const el = {
+  statusCard: document.querySelector('#statusCard') || document.querySelector('.status-card'),
   title: document.querySelector('#statusTitle'),
   message: document.querySelector('#statusMessage'),
   technical: document.querySelector('#technicalMessage'),
   dot: document.querySelector('#statusDot'),
   panel: document.querySelector('#exercisePanel'),
   chapter: document.querySelector('#chapterLabel'),
+  favoriteToggle: document.querySelector('#favoriteToggleButton'),
   question: document.querySelector('#questionText'),
   answers: document.querySelector('#answers'),
   feedback: document.querySelector('#feedback'),
@@ -28,8 +32,16 @@ const el = {
   historyButton: document.querySelector('#historyButton'),
   historyPanel: document.querySelector('#historyPanel'),
   historyList: document.querySelector('#historyList'),
+  favoritesButton: document.querySelector('#favoritesButton'),
+  favoritesPanel: document.querySelector('#favoritesPanel'),
+  favoritesList: document.querySelector('#favoritesList'),
+  favoritesCountLabel: document.querySelector('#favoritesCountLabel'),
   exerciseTitle: document.querySelector('#exerciseTitle'),
   levelChip: document.querySelector('#levelChip'),
+  progressionSummary: document.querySelector('#progressionSummary'),
+  dueReviewCount: document.querySelector('#dueReviewCount'),
+  dueReviewButton: document.querySelector('#dueReviewButton'),
+  editorialFilterToggle: document.querySelector('#editorialFilterToggle'),
   moduleCards: document.querySelectorAll('[data-module]'),
   writingPanel: document.querySelector('#writingPanel'),
   writingSubject: document.querySelector('#writingSubjectSelect'),
@@ -49,6 +61,9 @@ const el = {
   writingSuggestionsList: document.querySelector('#writingSuggestionsList'),
   writingCorrectedText: document.querySelector('#writingCorrectedText'),
   writingApplyCorrections: document.querySelector('#writingApplyCorrections'),
+  writingApplyConfirm: document.querySelector('#writingApplyConfirm'),
+  writingApplyConfirmYes: document.querySelector('#writingApplyConfirmYes'),
+  writingApplyConfirmNo: document.querySelector('#writingApplyConfirmNo'),
   writingSaveStatus: document.querySelector('#writingSaveStatus'),
   writingProductionsToggle: document.querySelector('#writingProductionsToggle'),
   writingProductionsPanel: document.querySelector('#writingProductionsPanel'),
@@ -101,15 +116,17 @@ const el = {
   feedbackExport: document.querySelector('#feedbackExport'),
   feedbackSection: document.querySelector('#feedbackSection')
 };
+
 const exercises = new ExerciseService(sqliteDatabase);
 const progress = new ProgressService(sqliteDatabase);
 const content = new ContentService(sqliteDatabase);
 const oralService = new ExpressionOraleService(sqliteDatabase);
 const writingService = new ExpressionEcriteService(sqliteDatabase);
 const correctionService = new CorrectionEcriteService();
+
 const moduleIds = {};
 let activeModule = 'GRAM';
-let activeLevel = 'B1';
+let activeLevel = 'A1';
 let activeExamProfile = 'canada';
 let moduleId = null;
 let batch = [];
@@ -133,13 +150,19 @@ let recognitionStopTimer = null;
 let recognitionGeneration = 0;
 let oralStopRequested = false;
 let recordedAudioUrl = null;
+let recordedAudioBlob = null;
+let cachedLevelProgress = [];
+let reviewMode = false;
+let editorialFilterOnly = false;
 
 function status(kind, heading, detail, diagnostic = '') {
-  el.title.textContent = heading;
-  el.message.textContent = detail;
-  el.technical.textContent = diagnostic;
-  el.dot.className = 'status-dot ' + kind;
+  if (el.title) el.title.textContent = heading;
+  if (el.message) el.message.textContent = detail;
+  if (el.technical) el.technical.textContent = diagnostic;
+  if (el.dot) el.dot.className = 'status-dot ' + kind;
+  if (el.statusCard) el.statusCard.hidden = kind === 'success';
 }
+
 function normalize(value) {
   return String(value ?? '').trim().toLocaleLowerCase('fr');
 }
@@ -153,7 +176,7 @@ const EXAM_PROFILES = {
       'Expression écrite : 3 tâches · 60 minutes',
       'Expression orale : 3 tâches · 12 minutes'
     ],
-    total: 'Durée totale : 2 h 47'
+    total: 'Durée totale : 2 h 47 · Seuil recommandé : B2+'
   },
   quebec: {
     name: 'TCF Québec',
@@ -163,7 +186,27 @@ const EXAM_PROFILES = {
       'Expression écrite : 3 tâches · 60 minutes',
       'Expression orale : 3 tâches · 12 minutes'
     ],
-    total: 'Durée totale : 2 h 22'
+    total: 'Durée totale : 2 h 22 · Compétences modulaires'
+  },
+  irn: {
+    name: 'TCF IRN',
+    rows: [
+      'Compréhension orale : 20 questions · 20 minutes',
+      'Compréhension écrite : 20 questions · 20 minutes',
+      'Expression écrite : 3 tâches · 30 minutes',
+      'Expression orale : 3 tâches · 10 minutes'
+    ],
+    total: 'Durée totale : 1 h 20 · Niveaux visés A2 / B1 / B2'
+  },
+  public: {
+    name: 'TCF Tout Public',
+    rows: [
+      'Compréhension orale : 29 questions · 25 minutes',
+      'Maîtrise des structures de la langue : 18 questions · 15 minutes',
+      'Compréhension écrite : 29 questions · 45 minutes',
+      'Épreuves complémentaires EE / EO selon inscription'
+    ],
+    total: 'Durée tronc commun : 1 h 25 · A1 à C2'
   }
 };
 
@@ -235,7 +278,6 @@ async function shareFeedback() {
   }
 }
 
-
 function formatProductionDate(value) {
   if (!value) return 'Date non disponible';
   const normalized = String(value).includes('T') ? String(value) : String(value).replace(' ', 'T') + 'Z';
@@ -244,11 +286,26 @@ function formatProductionDate(value) {
     ? String(value)
     : date.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
 }
-function updateScore() {
-  el.score.textContent = correct + ' bonne(s) réponse(s) sur ' + attempted;
-}
-let frenchTtsLanguagePromise = null;
 
+function formatSubjectLabel(subject, idx, fallbackPrefix) {
+  const code = String(subject?.stable_code || '');
+  const taskMatch = code.match(/tache(\d+)/i);
+  if (taskMatch) {
+    const tail = code.split('-').slice(3).join(' ');
+    return 'Tâche ' + taskMatch[1] + (tail ? ' — ' + tail : ' (' + subject.niveau + ')');
+  }
+  if (/^(EE|EO)-BRIDGE/i.test(code)) {
+    return fallbackPrefix + ' ' + (idx + 1) + ' — Pont ' + subject.niveau;
+  }
+  const snippet = String(subject?.consigne || '').trim().slice(0, 44);
+  return fallbackPrefix + ' ' + (idx + 1) + ' (' + subject.niveau + ')' + (snippet ? ' — ' + snippet + '…' : '');
+}
+
+function updateScore() {
+  el.score.textContent = correct + ' bonne(s) réponse(s) sur ' + attempted + ' (' + activeLevel + ')';
+}
+
+let frenchTtsLanguagePromise = null;
 async function getFrenchTtsLanguage() {
   if (!frenchTtsLanguagePromise) {
     frenchTtsLanguagePromise = (async () => {
@@ -269,8 +326,6 @@ async function getFrenchTtsLanguage() {
 }
 
 async function stopAudio() {
-  // Invalide immédiatement toute lecture en cours et libère le bouton.
-  // Sur Android, stop() peut interrompre speak() sans résoudre sa promesse.
   audioPlaybackToken += 1;
   if (el.audioPlay) el.audioPlay.disabled = false;
   audioStopPromise = (async () => {
@@ -278,6 +333,13 @@ async function stopAudio() {
       await TextToSpeech.stop();
     } catch (error) {
       console.warn('[TCF V4.0] Arrêt audio non confirmé', error);
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignorer
+      }
     }
   })();
   await audioStopPromise;
@@ -293,9 +355,7 @@ async function playAudio() {
   el.audioPlay.disabled = true;
   el.audioStatus.textContent = 'Préparation de la lecture audio…';
   try {
-    // Attend la fin d'un éventuel arrêt précédent avant de relancer le moteur.
     await audioStopPromise;
-    // Nettoie tout état de lecture précédent avant chaque nouvelle écoute.
     try {
       await TextToSpeech.stop();
     } catch (error) {
@@ -324,13 +384,51 @@ async function playAudio() {
   }
 }
 
+async function refreshFavoriteButton(item) {
+  if (!el.favoriteToggle) return;
+  if (!item?.id) {
+    el.favoriteToggle.hidden = true;
+    return;
+  }
+  el.favoriteToggle.hidden = false;
+  const fav = await progress.isFavorite(item.id);
+  el.favoriteToggle.classList.toggle('is-favorite', fav);
+  el.favoriteToggle.setAttribute('aria-pressed', String(fav));
+  el.favoriteToggle.textContent = fav ? '★ Favori' : '☆ Favori';
+}
+
+async function refreshFavoritesCount() {
+  try {
+    const items = await progress.listFavorites();
+    if (el.favoritesButton) el.favoritesButton.textContent = 'Mes favoris (' + items.length + ')';
+    if (el.favoritesCountLabel) el.favoritesCountLabel.textContent = items.length + (items.length > 1 ? ' favoris' : ' favori');
+  } catch {
+    // Non critique
+  }
+}
+
+async function refreshDueReviewBanner() {
+  if (!el.dueReviewCount || !el.dueReviewButton) return;
+  try {
+    const dueCount = await progress.getDueReviewCount({ moduleId, level: activeLevel });
+    el.dueReviewCount.textContent = 'Révisions du jour (' + activeModule + ' ' + activeLevel + ') : ' + dueCount;
+    el.dueReviewButton.hidden = dueCount === 0 && !reviewMode;
+    el.dueReviewButton.textContent = reviewMode ? 'Quitter le mode révision' : 'Réviser maintenant';
+  } catch {
+    el.dueReviewCount.textContent = 'Révisions du jour : 0';
+    el.dueReviewButton.hidden = true;
+  }
+}
+
 async function displayQuestion() {
   const item = batch[index];
   if (!item) return;
   await stopAudio();
   answered = false;
   startedAt = Date.now();
-  el.chapter.textContent = item.chapitre + ' · Difficulté ' + item.difficulte + '/5';
+  el.chapter.textContent = (reviewMode ? '🔁 Révision espacée · ' : '') + item.chapitre + ' · Difficulté ' + item.difficulte + '/5';
+  await refreshFavoriteButton(item);
+
   if (item.support_ecrit_id && activeModule === 'CE') {
     const support = await content.getWrittenSupport(item.support_ecrit_id);
     if (!support) throw new Error('Le texte de compréhension écrite est introuvable.');
@@ -352,7 +450,7 @@ async function displayQuestion() {
       'co-b2-interview-teletravail': 'Interview : organiser le télétravail',
       'co-b2-reportage-mobilite': 'Reportage : un nouveau plan de mobilité'
     };
-    el.audioTitle.textContent = audioTitles[currentAudio.stable_code] || 'Document de compréhension orale';
+    el.audioTitle.textContent = audioTitles[currentAudio.stable_code] || item.chapitre || 'Document de compréhension orale';
     el.audioTranscript.textContent = currentAudio.transcription;
     el.audioTranscript.hidden = true;
     el.transcriptionButton.hidden = true;
@@ -372,7 +470,6 @@ async function displayQuestion() {
   el.feedback.textContent = '';
   el.next.hidden = true;
   el.answers.replaceChildren();
-
   let options = [];
   try { options = JSON.parse(item.options_json || '[]'); } catch { /* données invalides */ }
   if (!Array.isArray(options) || options.length < 2) {
@@ -389,6 +486,7 @@ async function displayQuestion() {
     el.answers.append(button);
   });
 }
+
 async function submitAnswer(item, selected, selectedButton) {
   if (answered) return;
   answered = true;
@@ -398,7 +496,6 @@ async function submitAnswer(item, selected, selectedButton) {
     if (normalize(button.textContent) === normalize(item.bonne_reponse)) button.classList.add('correct');
   });
   if (!isCorrect) selectedButton.classList.add('incorrect');
-
   const snapshot = {
     stable_id: item.stable_id,
     module_code: activeModule,
@@ -410,31 +507,44 @@ async function submitAnswer(item, selected, selectedButton) {
     explication: item.explication
   };
   let saved = true;
+  let reviewNote = '';
   try {
-    await progress.recordAnswer({
+    const res = await progress.recordAnswer({
       exercise: item,
       questionSnapshot: snapshot,
       answer: selected,
       isCorrect,
       elapsedSeconds: Math.max(0, Math.round((Date.now() - startedAt) / 1000))
     });
-    // Le score affiché est mis à jour uniquement après confirmation SQLite.
-    attempted += 1;
-    if (isCorrect) correct += 1;
+    if (res?.levelProgress) {
+      cachedLevelProgress = res.levelProgress;
+      updateTrainingControls();
+    }
+    if (res?.nextReviewAt) {
+      const nextDate = new Date(res.nextReviewAt);
+      if (!Number.isNaN(nextDate.getTime())) {
+        reviewNote = isCorrect
+          ? ' · Prochaine révision le ' + nextDate.toLocaleDateString('fr-FR') + '.'
+          : ' · Ajoutée aux révisions du jour.';
+      }
+    }
+    await refreshModuleStats();
+    await refreshDueReviewBanner();
   } catch (error) {
     saved = false;
     console.error('[TCF V4.0] Enregistrement impossible', error);
   }
-
   el.feedback.textContent =
     (isCorrect ? 'Bonne réponse ! ' : 'Pas tout à fait. La bonne réponse est : ' + item.bonne_reponse + '. ') +
-    item.explication + (saved ? '' : ' Attention : cette tentative n’a pas pu être enregistrée.');
+    item.explication +
+    reviewNote +
+    (saved ? '' : ' Attention : cette tentative n’a pas pu être enregistrée.');
   el.feedback.hidden = false;
   if (activeModule === 'CO' && el.transcriptionButton) el.transcriptionButton.hidden = false;
   el.next.hidden = false;
   el.next.textContent = index + 1 < batch.length ? 'Question suivante' : 'Charger la suite';
-  updateScore();
 }
+
 async function showHistory() {
   el.historyButton.disabled = true;
   el.historyButton.textContent = 'Chargement…';
@@ -489,6 +599,132 @@ async function showHistory() {
   }
 }
 
+async function loadFavoritesList() {
+  const favorites = await progress.listFavorites();
+  el.favoritesList.replaceChildren();
+  await refreshFavoritesCount();
+  if (!favorites.length) {
+    const empty = document.createElement('p');
+    empty.className = 'history-empty';
+    empty.textContent = 'Aucune question favorite pour le moment. Appuyez sur « ☆ Favori » pendant un exercice pour l’ajouter ici.';
+    el.favoritesList.append(empty);
+    return;
+  }
+  favorites.forEach((fav) => {
+    const card = document.createElement('article');
+    card.className = 'history-entry';
+    const heading = document.createElement('div');
+    heading.className = 'history-entry-heading';
+    const title = document.createElement('h3');
+    title.textContent = (fav.module_code || 'TCF') + ' · ' + fav.niveau + ' · ' + fav.chapitre;
+    const date = document.createElement('small');
+    date.textContent = formatProductionDate(fav.date_ajout);
+    heading.append(title, date);
+    const prompt = document.createElement('p');
+    prompt.className = 'history-question';
+    prompt.textContent = fav.enonce;
+    const actions = document.createElement('div');
+    actions.className = 'oral-actions';
+    const practiceBtn = document.createElement('button');
+    practiceBtn.type = 'button';
+    practiceBtn.className = 'primary-button';
+    practiceBtn.textContent = 'S’entraîner';
+    practiceBtn.addEventListener('click', async () => {
+      activeModule = fav.module_code || activeModule;
+      moduleId = fav.module_id;
+      activeLevel = fav.niveau;
+      reviewMode = false;
+      closeWritingModule();
+      closeOralModule();
+      updateTrainingControls();
+      batch = [fav];
+      index = 0;
+      el.bankCompletePanel.hidden = true;
+      el.questionCard.hidden = false;
+      await displayQuestion();
+      el.questionCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'secondary-button';
+    removeBtn.textContent = 'Retirer';
+    removeBtn.addEventListener('click', async () => {
+      await progress.removeFavorite(fav.id);
+      await loadFavoritesList();
+      if (batch[index]?.id === fav.id) await refreshFavoriteButton(batch[index]);
+    });
+    actions.append(practiceBtn, removeBtn);
+    card.append(heading, prompt, actions);
+    el.favoritesList.append(card);
+  });
+}
+
+async function toggleFavoritesPanel() {
+  const opening = el.favoritesPanel.hidden;
+  if (opening) {
+    el.favoritesPanel.hidden = false;
+    await loadFavoritesList();
+    el.favoritesPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    el.favoritesPanel.hidden = true;
+  }
+}
+
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = String(reader.result || '');
+      const commaIdx = result.indexOf(',');
+      resolve({
+        base64: commaIdx >= 0 ? result.slice(commaIdx + 1) : result,
+        dataUrl: result
+      });
+    };
+    reader.onerror = () => reject(reader.error || new Error('Lecture audio impossible'));
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function persistOralAudioBlob(blob, subjectCode) {
+  if (!blob) return null;
+  const { base64, dataUrl } = await blobToBase64(blob);
+  const ext = (blob.type || '').includes('mp4') ? 'm4a' : ((blob.type || '').includes('ogg') ? 'ogg' : 'webm');
+  const safeCode = String(subjectCode || 'eo').replace(/[^a-z0-9_-]/gi, '-').toLowerCase();
+  const filePath = `tcf-eo/${safeCode}-${Date.now()}.${ext}`;
+  if (Capacitor.isNativePlatform()) {
+    const written = await Filesystem.writeFile({
+      path: filePath,
+      data: base64,
+      directory: Directory.Data,
+      recursive: true
+    });
+    return written.uri;
+  }
+  return dataUrl;
+}
+
+function resolveAudioSrc(audioPath) {
+  if (!audioPath) return '';
+  if (audioPath.startsWith('data:') || audioPath.startsWith('blob:') || audioPath.startsWith('http')) {
+    return audioPath;
+  }
+  return Capacitor.convertFileSrc(audioPath);
+}
+
+async function deletePersistedAudioFile(audioPath) {
+  if (!audioPath || audioPath.startsWith('data:') || !Capacitor.isNativePlatform()) return;
+  const marker = '/tcf-eo/';
+  const idx = audioPath.indexOf(marker);
+  if (idx < 0) return;
+  const relPath = 'tcf-eo/' + audioPath.slice(idx + marker.length);
+  try {
+    await Filesystem.deleteFile({ path: relPath, directory: Directory.Data });
+  } catch {
+    // Nettoyage facultatif si fichier déjà absent
+  }
+}
+
 async function loadOralSubjects() {
   oralSubjects = await oralService.listSubjects(activeLevel);
   el.oralSubject.replaceChildren();
@@ -499,10 +735,10 @@ async function loadOralSubjects() {
     el.oralSave.disabled = true;
     return;
   }
-  oralSubjects.forEach((subject) => {
+  oralSubjects.forEach((subject, idx) => {
     const option = document.createElement('option');
     option.value = String(subject.id);
-    option.textContent = subject.stable_code.replace('eo-' + activeLevel.toLowerCase() + '-', '').replaceAll('-', ' ');
+    option.textContent = formatSubjectLabel(subject, idx, 'Sujet EO');
     el.oralSubject.append(option);
   });
   currentOralSubject = oralSubjects[0];
@@ -520,6 +756,15 @@ function displayOralSubject() {
   el.oralSaveStatus.textContent = '';
   el.oralTranscript.value = '';
   el.oralSelfAssessment.value = '';
+  recordedAudioBlob = null;
+  if (recordedAudioUrl) {
+    URL.revokeObjectURL(recordedAudioUrl);
+    recordedAudioUrl = null;
+  }
+  if (el.oralPlayback) {
+    el.oralPlayback.src = '';
+    el.oralPlayback.hidden = true;
+  }
 }
 
 async function startOralRecording() {
@@ -530,17 +775,19 @@ async function startOralRecording() {
   try {
     mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
     recordedChunks = [];
+    recordedAudioBlob = null;
     mediaRecorder = new MediaRecorder(mediaStream);
     mediaRecorder.addEventListener('dataavailable', (event) => {
       if (event.data?.size) recordedChunks.push(event.data);
     });
     mediaRecorder.addEventListener('stop', () => {
       const blob = new Blob(recordedChunks, { type: mediaRecorder?.mimeType || 'audio/webm' });
+      recordedAudioBlob = blob;
       if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
       recordedAudioUrl = URL.createObjectURL(blob);
       el.oralPlayback.src = recordedAudioUrl;
       el.oralPlayback.hidden = false;
-      el.oralRecordStatus.textContent = 'Enregistrement terminé. Vous pouvez réécouter votre réponse.';
+      el.oralRecordStatus.textContent = 'Enregistrement terminé. Cliquez sur « Enregistrer ma production » pour le conserver hors ligne.';
       mediaStream?.getTracks().forEach((track) => track.stop());
       mediaStream = null;
       el.oralRecord.disabled = false;
@@ -578,21 +825,17 @@ async function startOralTranscription() {
     el.oralSpeechStatus.textContent = 'Une transcription est déjà en cours.';
     return;
   }
-
   const generation = ++recognitionGeneration;
   const initialText = el.oralTranscript.value.trim();
   oralStopRequested = false;
-
   try {
     el.oralSpeech.disabled = true;
     el.oralSpeechStop.disabled = false;
     el.oralSpeechStatus.textContent = 'Vérification du service vocal Android…';
-
     const availability = await NativeSpeechRecognition.available();
     if (!availability.available) {
       throw new Error('Aucun service de reconnaissance vocale n’est disponible sur cet appareil.');
     }
-
     let permission = await NativeSpeechRecognition.checkPermissions();
     if (permission.speechRecognition !== 'granted') {
       permission = await NativeSpeechRecognition.requestPermissions();
@@ -600,22 +843,17 @@ async function startOralTranscription() {
     if (permission.speechRecognition !== 'granted') {
       throw new Error('L’autorisation du microphone est nécessaire pour transcrire votre réponse.');
     }
-
     if (generation !== recognitionGeneration) return;
     recognition = true;
     el.oralSpeechStatus.textContent = 'Écoute en cours… Parlez en français, puis appuyez sur « Arrêter la transcription ».';
-
-    // Utiliser le moteur SpeechRecognizer natif Android, et non Web Speech dans WebView.
-    // Le résultat final est récupéré à la fin de la session et ajouté au texte existant.
     const result = await NativeSpeechRecognition.start({
       language: 'fr-FR',
       maxResults: 1,
       partialResults: false,
       popup: false
     });
-
     if (generation !== recognitionGeneration) return;
-    const recognizedText = (result.matches || []).filter(Boolean).join(' ').replace(/\\s+/g, ' ').trim();
+    const recognizedText = (result.matches || []).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
     if (recognizedText) {
       el.oralTranscript.value = [initialText, recognizedText].filter(Boolean).join(' ').trim();
       el.oralTranscript.dispatchEvent(new Event('input', { bubbles: true }));
@@ -646,7 +884,6 @@ async function stopOralTranscription() {
     el.oralSpeechStatus.textContent = 'Aucune transcription en cours.';
     return;
   }
-
   oralStopRequested = true;
   el.oralSpeechStop.disabled = true;
   el.oralSpeechStatus.textContent = 'Arrêt de l’écoute… récupération du texte reconnu.';
@@ -661,17 +898,72 @@ async function saveOralProduction() {
   el.oralSave.disabled = true;
   el.oralSaveStatus.textContent = 'Enregistrement de votre production dans SQLite…';
   try {
+    let savedAudioPath = null;
+    if (recordedAudioBlob) {
+      savedAudioPath = await persistOralAudioBlob(recordedAudioBlob, currentOralSubject?.stable_code);
+    }
     await oralService.saveProduction({
       subject: currentOralSubject,
       transcript: el.oralTranscript.value,
+      audioPath: savedAudioPath,
       selfAssessment: el.oralSelfAssessment.value
     });
-    el.oralSaveStatus.textContent = 'Votre production orale a été sauvegardée sur cet appareil.';
+    el.oralSaveStatus.textContent = savedAudioPath
+      ? 'Votre audio et votre production orale ont été sauvegardés sur cet appareil.'
+      : 'Votre production orale a été sauvegardée sur cet appareil.';
+    if (!el.oralProductionsPanel.hidden) await loadOralProductions();
   } catch (error) {
     el.oralSaveStatus.textContent = String(error?.message || error);
   } finally {
     el.oralSave.disabled = false;
   }
+}
+
+function attachInlineDelete(card, onConfirm) {
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'secondary-button oral-production-delete';
+  remove.textContent = 'Supprimer cette production';
+
+  const confirmBox = document.createElement('div');
+  confirmBox.className = 'inline-confirm';
+  confirmBox.hidden = true;
+  const confirmText = document.createElement('span');
+  confirmText.textContent = 'Supprimer définitivement cette production de cet appareil ?';
+  const actions = document.createElement('div');
+  actions.className = 'oral-actions';
+  const yesBtn = document.createElement('button');
+  yesBtn.type = 'button';
+  yesBtn.className = 'primary-button';
+  yesBtn.textContent = 'Confirmer la suppression';
+  const noBtn = document.createElement('button');
+  noBtn.type = 'button';
+  noBtn.className = 'secondary-button';
+  noBtn.textContent = 'Annuler';
+  const errorLine = document.createElement('p');
+  errorLine.className = 'oral-save-status';
+
+  remove.addEventListener('click', () => {
+    confirmBox.hidden = false;
+    remove.hidden = true;
+  });
+  noBtn.addEventListener('click', () => {
+    confirmBox.hidden = true;
+    remove.hidden = false;
+  });
+  yesBtn.addEventListener('click', async () => {
+    yesBtn.disabled = true;
+    try {
+      await onConfirm();
+    } catch (error) {
+      yesBtn.disabled = false;
+      errorLine.textContent = 'Suppression impossible : ' + String(error?.message || error);
+    }
+  });
+
+  actions.append(yesBtn, noBtn);
+  confirmBox.append(confirmText, actions, errorLine);
+  card.append(remove, confirmBox);
 }
 
 async function loadOralProductions() {
@@ -684,21 +976,18 @@ async function loadOralProductions() {
     el.oralProductionsList.append(empty);
     return;
   }
-
   const groups = new Map();
   for (const production of productions) {
     const key = production.sujet_code || 'Sujet sans code';
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(production);
   }
-
   for (const [subjectCode, entries] of groups) {
     const group = document.createElement('section');
     group.className = 'oral-production-group';
     const groupTitle = document.createElement('h4');
     groupTitle.textContent = subjectCode + ' · ' + entries.length + ' production(s)';
     group.append(groupTitle);
-
     for (const production of entries) {
       const card = document.createElement('article');
       card.className = 'history-entry';
@@ -709,19 +998,27 @@ async function loadOralProductions() {
       const date = document.createElement('small');
       date.textContent = formatProductionDate(production.date_production);
       heading.append(title, date);
-
       const prompt = document.createElement('p');
       prompt.className = 'history-question';
       prompt.textContent = production.consigne_originale;
+      card.append(heading, prompt);
+
+      if (production.audio_path) {
+        const audioPlayer = document.createElement('audio');
+        audioPlayer.controls = true;
+        audioPlayer.preload = 'metadata';
+        audioPlayer.className = 'saved-oral-audio';
+        audioPlayer.src = resolveAudioSrc(production.audio_path);
+        card.append(audioPlayer);
+      }
+
       const answer = document.createElement('p');
       answer.className = 'oral-production-answer';
       answer.textContent = production.contenu_texte || 'Aucun texte enregistré.';
-      card.append(heading, prompt, answer);
-
+      card.append(answer);
       const assessment = document.createElement('small');
       assessment.textContent = 'Autoévaluation : ' + (production.autoevaluation_note || 'Non renseignée');
       card.append(assessment);
-
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'secondary-button';
@@ -760,6 +1057,8 @@ async function loadOralProductions() {
         cancel.className = 'secondary-button';
         cancel.textContent = 'Annuler';
         cancel.addEventListener('click', () => editor.remove());
+        const editorError = document.createElement('p');
+        editorError.className = 'oral-save-status';
         save.addEventListener('click', async () => {
           save.disabled = true;
           try {
@@ -770,36 +1069,23 @@ async function loadOralProductions() {
             editorError.textContent = 'Modification impossible : ' + String(error?.message || error);
           }
         });
-        const editorError = document.createElement('p');
-        editorError.className = 'oral-save-status';
         actions.append(save, cancel);
         editor.append(textarea, assessmentSelect, actions, editorError);
         card.append(editor);
         textarea.focus();
       });
       card.append(edit);
-
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'secondary-button oral-production-delete';
-      remove.textContent = 'Supprimer cette production';
-      remove.addEventListener('click', async () => {
-        if (!window.confirm('Supprimer définitivement cette production de cet appareil ?')) return;
-        remove.disabled = true;
-        try {
-          await oralService.deleteProduction(production.id);
-          await loadOralProductions();
-        } catch (error) {
-          remove.disabled = false;
-          el.oralSaveStatus.textContent = 'Suppression impossible : ' + String(error?.message || error);
-        }
+      attachInlineDelete(card, async () => {
+        await oralService.deleteProduction(production.id);
+        await deletePersistedAudioFile(production.audio_path);
+        await loadOralProductions();
       });
-      card.append(remove);
       group.append(card);
     }
     el.oralProductionsList.append(group);
   }
 }
+
 async function toggleOralProductions() {
   const opening = el.oralProductionsPanel.hidden;
   if (opening) {
@@ -846,11 +1132,10 @@ async function loadWritingSubjects() {
     el.writingSave.disabled = true;
     return;
   }
-  writingSubjects.forEach((subject, index) => {
+  writingSubjects.forEach((subject, idx) => {
     const option = document.createElement('option');
     option.value = String(subject.id);
-    const task = subject.stable_code.match(/tache(\d+)/i);
-    option.textContent = 'Tâche ' + (task?.[1] || index + 1) + ' — ' + subject.stable_code.split('-').slice(3).join(' ');
+    option.textContent = formatSubjectLabel(subject, idx, 'Sujet EE');
     el.writingSubject.append(option);
   });
   el.writingSubject.value = String(writingSubjects[0].id);
@@ -863,12 +1148,17 @@ function displayWritingSubject() {
   if (!subject) return;
   currentWritingSubject = subject;
   const task = subject.stable_code.match(/tache(\d+)/i);
-  el.writingTaskLabel.textContent = 'Tâche ' + (task?.[1] || '—');
+  el.writingTaskLabel.textContent = task ? 'Tâche ' + task[1] : 'Niveau ' + subject.niveau;
   el.writingPrompt.textContent = subject.consigne;
-  el.writingGuidance.textContent = 'Niveau ' + subject.niveau + ' · ' + (subject.nb_mots_attendu || 'Longueur libre') + ' · Le compteur est indicatif.';
+  el.writingGuidance.textContent =
+    'Niveau ' + subject.niveau +
+    (subject.duree_minutes ? ' · ' + subject.duree_minutes + ' min' : '') +
+    ' · ' + (subject.nb_mots_attendu || 'Longueur libre') +
+    ' · Le compteur est indicatif.';
   el.writingAnswer.value = '';
   el.writingSelfAssessment.value = '';
   if (el.writingCorrectionPanel) el.writingCorrectionPanel.hidden = true;
+  if (el.writingApplyConfirm) el.writingApplyConfirm.hidden = true;
   if (el.writingCorrectionSummary) el.writingCorrectionSummary.textContent = '';
   el.writingSaveStatus.textContent = '';
   updateWritingWordCount();
@@ -917,7 +1207,7 @@ function analyzeWritingProduction() {
       (item) => item
     );
     el.writingCorrectedText.value = result.corrected;
-
+    if (el.writingApplyConfirm) el.writingApplyConfirm.hidden = true;
     el.writingCorrectionPanel.hidden = false;
     el.writingCorrectionPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } catch (error) {
@@ -933,13 +1223,22 @@ function analyzeWritingProduction() {
   }
 }
 
-function applyWritingCorrections() {
+function requestApplyWritingCorrections() {
+  if (!el.writingCorrectedText.value) return;
+  if (el.writingApplyConfirm) {
+    el.writingApplyConfirm.hidden = false;
+  } else {
+    confirmApplyWritingCorrections();
+  }
+}
+
+function confirmApplyWritingCorrections() {
   const corrected = el.writingCorrectedText.value;
   if (!corrected) return;
-  if (!window.confirm('Remplacer votre texte actuel par la version corrigée ? Votre texte initial sera remplacé dans l’éditeur.')) return;
   el.writingAnswer.value = corrected;
   updateWritingWordCount();
   el.writingSaveStatus.textContent = 'Version corrigée appliquée. Pensez à sauvegarder votre production.';
+  if (el.writingApplyConfirm) el.writingApplyConfirm.hidden = true;
   el.writingCorrectionPanel.hidden = true;
 }
 
@@ -981,7 +1280,7 @@ async function loadWritingProductions() {
     const group = document.createElement('section');
     group.className = 'oral-production-group';
     const groupTitle = document.createElement('h4');
-    groupTitle.textContent = subjectCode.replaceAll('-', ' ') + ' · ' + entries.length + ' production(s)';
+    groupTitle.textContent = subjectCode + ' · ' + entries.length + ' production(s)';
     group.append(groupTitle);
     for (const production of entries) {
       const card = document.createElement('article');
@@ -989,7 +1288,7 @@ async function loadWritingProductions() {
       const heading = document.createElement('div');
       heading.className = 'history-entry-heading';
       const title = document.createElement('h3');
-      title.textContent = 'Niveau ' + production.niveau;
+      title.textContent = 'Niveau ' + production.niveau + ' · ' + countWritingWords(production.contenu_texte) + ' mots';
       const date = document.createElement('small');
       date.textContent = formatProductionDate(production.date_production);
       heading.append(title, date);
@@ -998,29 +1297,32 @@ async function loadWritingProductions() {
       prompt.textContent = production.consigne_originale;
       const answer = document.createElement('p');
       answer.className = 'oral-production-answer';
-      answer.textContent = production.contenu_texte || 'Aucun texte enregistré.';
+      answer.textContent = production.contenu_texte;
       const assessment = document.createElement('small');
       assessment.textContent = 'Autoévaluation : ' + (production.autoevaluation_note || 'Non renseignée');
       card.append(heading, prompt, answer, assessment);
       const edit = document.createElement('button');
       edit.type = 'button';
       edit.className = 'secondary-button';
-      edit.textContent = 'Modifier cette production';
+      edit.textContent = 'Modifier ce texte';
       edit.addEventListener('click', () => {
         if (card.querySelector('.writing-production-editor')) return;
         const editor = document.createElement('div');
-        editor.className = 'oral-production-editor writing-production-editor';
+        editor.className = 'writing-production-editor';
         const textarea = document.createElement('textarea');
         textarea.className = 'writing-answer';
-        textarea.rows = 8;
-        textarea.value = production.contenu_texte || '';
+        textarea.rows = 6;
+        textarea.value = production.contenu_texte;
         const count = document.createElement('small');
-        const refreshCount = () => { count.textContent = countWritingWords(textarea.value) + ' mots'; };
-        textarea.addEventListener('input', refreshCount);
-        refreshCount();
+        const update = () => {
+          const words = countWritingWords(textarea.value);
+          count.textContent = words + (words > 1 ? ' mots' : ' mot');
+        };
+        update();
+        textarea.addEventListener('input', update);
         const assessmentSelect = document.createElement('select');
         assessmentSelect.className = 'oral-select';
-        [['','Choisir une appréciation'],['À retravailler','Je dois encore m’entraîner'],['Satisfaisant','Réponse satisfaisante'],['Très satisfaisant','Réponse très satisfaisante']].forEach(([value,label]) => {
+        [['', 'Choisir une appréciation'], ['À retravailler', 'Je dois encore m’entraîner'], ['Satisfaisant', 'Réponse satisfaisante'], ['Très satisfaisant', 'Réponse très satisfaisante']].forEach(([value, label]) => {
           const option = document.createElement('option');
           option.value = value;
           option.textContent = label;
@@ -1052,22 +1354,11 @@ async function loadWritingProductions() {
         editor.append(textarea, count, assessmentSelect, actions);
         card.append(editor);
       });
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'secondary-button oral-production-delete';
-      remove.textContent = 'Supprimer cette production';
-      remove.addEventListener('click', async () => {
-        if (!window.confirm('Supprimer définitivement cette production écrite sauvegardée ?')) return;
-        remove.disabled = true;
-        try {
-          await writingService.deleteProduction(production.id);
-          await loadWritingProductions();
-        } catch (error) {
-          remove.disabled = false;
-          window.alert('Suppression impossible : ' + String(error?.message || error));
-        }
+      card.append(edit);
+      attachInlineDelete(card, async () => {
+        await writingService.deleteProduction(production.id);
+        await loadWritingProductions();
       });
-      card.append(edit, remove);
       group.append(card);
     }
     el.writingProductionsList.append(group);
@@ -1099,6 +1390,8 @@ async function openWritingModule() {
   el.questionCard.hidden = true;
   el.progressLine.hidden = true;
   el.historyButton.hidden = true;
+  if (el.favoritesButton) el.favoritesButton.hidden = true;
+  if (el.favoritesPanel) el.favoritesPanel.hidden = true;
   el.historyPanel.hidden = true;
   el.readingSupport.hidden = true;
   el.audioSupport.hidden = true;
@@ -1117,12 +1410,14 @@ async function openOralModule() {
   el.questionCard.hidden = true;
   el.progressLine.hidden = true;
   el.historyButton.hidden = true;
+  if (el.favoritesButton) el.favoritesButton.hidden = true;
+  if (el.favoritesPanel) el.favoritesPanel.hidden = true;
   el.historyPanel.hidden = true;
   el.readingSupport.hidden = true;
   el.audioSupport.hidden = true;
   await loadOralSubjects();
   status('success', 'Expression orale disponible',
-    'Choisissez un sujet, enregistrez votre réponse et sauvegardez votre transcription localement.',
+    'Choisissez un sujet, enregistrez votre réponse et sauvegardez votre audio/transcription localement.',
     oralSubjects.length + ' sujet(s) gratuit(s) au niveau ' + activeLevel + '.');
 }
 
@@ -1133,20 +1428,38 @@ function closeOralModule() {
   el.questionCard.hidden = false;
   el.progressLine.hidden = false;
   el.historyButton.hidden = false;
+  if (el.favoritesButton) el.favoritesButton.hidden = false;
 }
 
 async function loadBatch() {
-  batch = await exercises.getNextBatch({
-    moduleId,
-    level: activeLevel,
-    limit: 5,
-    premiumAccess: false,
-    wrapAtEnd: false
-  });
+  if (reviewMode) {
+    batch = await progress.listDueReviewExercises({
+      moduleId,
+      level: activeLevel,
+      limit: 10
+    });
+    if (!batch.length) {
+      reviewMode = false;
+      await refreshDueReviewBanner();
+    }
+  }
+  if (!reviewMode) {
+    batch = await exercises.getNextBatch({
+      moduleId,
+      level: activeLevel,
+      limit: 5,
+      premiumAccess: false,
+      wrapAtEnd: false,
+      excludeBulkPacks: editorialFilterOnly
+    });
+  }
   index = 0;
   if (!batch.length) {
     const available = await exercises.getAvailableCount({
-      moduleId, level: activeLevel, premiumAccess: false
+      moduleId,
+      level: activeLevel,
+      premiumAccess: false,
+      excludeBulkPacks: editorialFilterOnly
     });
     el.questionCard.hidden = true;
     el.bankCompletePanel.hidden = false;
@@ -1155,7 +1468,7 @@ async function loadBatch() {
       : 'De nouveaux exercices arrivent bientôt.';
     el.bankCompleteMessage.textContent = available > 0
       ? 'Tu as parcouru tous les exercices actuellement disponibles en ' + activeLevel + ' pour cette compétence.'
-      : 'Aucun exercice gratuit n’est encore disponible pour ce niveau.';
+      : 'Aucun exercice gratuit n’est encore disponible pour ce niveau avec ce filtre.';
     el.answers.replaceChildren();
     el.next.hidden = true;
     el.progress.textContent = available > 0 ? 'Parcours terminé' : 'En préparation';
@@ -1165,30 +1478,58 @@ async function loadBatch() {
   el.questionCard.hidden = false;
   await displayQuestion();
 }
+
 async function refreshModuleStats() {
-  const savedStats = await progress.getModuleStats(moduleId);
+  const savedStats = await progress.getModuleLevelStats(moduleId, activeLevel);
   attempted = Number(savedStats?.total_tentees ?? 0);
   correct = Number(savedStats?.total_reussies ?? 0);
   updateScore();
 }
+
 function updateTrainingControls() {
-  const names = { GRAM:'Grammaire', CE:'Compréhension écrite', CO:'Compréhension orale', EO:'Expression orale', EE:'Expression écrite' };
+  const names = {
+    GRAM: 'Grammaire',
+    CE: 'Compréhension écrite',
+    CO: 'Compréhension orale',
+    EO: 'Expression orale',
+    EE: 'Expression écrite'
+  };
   el.exerciseTitle.textContent = (names[activeModule] || 'Entraînement') + ' — niveau ' + activeLevel;
   el.levelChip.textContent = activeLevel;
-  el.moduleCards.forEach(card => {
+  el.moduleCards.forEach((card) => {
     const selected = card.dataset.module === activeModule;
     card.classList.toggle('active-module', selected);
     card.setAttribute('aria-pressed', String(selected));
   });
-  el.levelButtons.forEach(button => button.classList.toggle('selected', button.dataset.level === activeLevel));
+
+  const progressMap = new Map(cachedLevelProgress.map((item) => [item.level, item]));
+  el.levelButtons.forEach((button) => {
+    const lvl = button.dataset.level;
+    const info = progressMap.get(lvl);
+    const unlocked = info ? info.unlocked : lvl === 'A1';
+    button.classList.toggle('selected', lvl === activeLevel);
+    button.classList.toggle('is-locked', !unlocked);
+    button.setAttribute('aria-disabled', String(!unlocked));
+    button.textContent = unlocked ? lvl : lvl + ' 🔒';
+    button.title = info?.reason || '';
+  });
+
+  if (el.progressionSummary) {
+    const activeInfo = progressMap.get(activeLevel);
+    el.progressionSummary.textContent = activeInfo?.reason ||
+      'A1 ouvert au départ · Validez ≥ 5 exercices à ≥ 70 % pour débloquer le palier suivant.';
+  }
 }
+
 async function chooseModule(code) {
   if (!moduleIds[code]) return;
+  reviewMode = false;
   if (el.bankCompletePanel) el.bankCompletePanel.hidden = true;
   if (el.questionCard) el.questionCard.hidden = false;
   activeModule = code;
   moduleId = moduleIds[code];
   updateTrainingControls();
+  await refreshDueReviewBanner();
   if (code === 'EO') {
     closeWritingModule();
     await openOralModule();
@@ -1207,11 +1548,22 @@ async function chooseModule(code) {
     moduleName + ' — niveau ' + activeLevel + ' : exercices disponibles hors ligne.',
     batch.length + ' question(s) chargée(s).');
 }
+
 async function chooseLevel(level) {
+  const info = cachedLevelProgress.find((item) => item.level === level);
+  if (info && !info.unlocked) {
+    if (el.progressionSummary) {
+      el.progressionSummary.textContent = info.reason;
+    }
+    status('warning', 'Niveau ' + level + ' verrouillé', info.reason);
+    return;
+  }
+  reviewMode = false;
   if (el.bankCompletePanel) el.bankCompletePanel.hidden = true;
   if (el.questionCard) el.questionCard.hidden = false;
   activeLevel = level;
   updateTrainingControls();
+  await refreshDueReviewBanner();
   if (activeModule === 'EO') {
     await openOralModule();
     return;
@@ -1229,18 +1581,30 @@ async function chooseLevel(level) {
     moduleName + ' — niveau ' + activeLevel + '.',
     batch.length + ' question(s) disponibles hors ligne.');
 }
+
 function handleModuleError(error) {
   console.error('[TCF V4.0] Changement de module impossible', error);
   status('error', 'Chargement impossible', 'Le module demandé ne peut pas être chargé.', String(error?.message || error));
 }
+
+function bindStaticUiHandlers() {
+  el.examProfileCards.forEach((card) => {
+    card.addEventListener('click', () => updateExamProfile(card.dataset.examProfile));
+  });
+  updateExamProfile(activeExamProfile);
+  if (el.feedbackShareButton) el.feedbackShareButton.addEventListener('click', shareFeedback);
+}
+
 async function start() {
+  bindStaticUiHandlers();
   try {
-    if (!window.Capacitor?.isNativePlatform?.()) {
-      status('warning', 'Version Android requise',
-        'Installez l’APK V4.0 pour utiliser les exercices et la base SQLite locale.',
-        'Le mode navigateur ne démarre pas la base SQLite native.');
+    if (!Capacitor?.isNativePlatform?.()) {
+      status('warning', 'Mode hors ligne Android / SQLite natif',
+        'L’aperçu navigateur présente l’interface : installez l’APK V4 pour exécuter la base SQLite locale 14 tables hors connexion.',
+        'Capacitor.isNativePlatform() === false');
       return;
     }
+
     await sqliteDatabase.open(schemaSql);
     const tables = await sqliteDatabase.query(
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
@@ -1260,47 +1624,82 @@ async function start() {
     console.info('[TCF V4.0] Banque locale — lot 004', importedBatch004);
     const importedBatch005 = await packImporter.importFifthBatch();
     console.info('[TCF V4.0] Banque locale — lot 005', importedBatch005);
+    const importedBatch006 = await packImporter.importSixthBatch();
+    console.info('[TCF V4.0] Banque locale — lot 006', importedBatch006);
+
     const moduleResult = await sqliteDatabase.query(
       "SELECT id, code FROM modules WHERE code IN ('GRAM', 'CE', 'CO', 'EO', 'EE') AND is_active = 1"
     );
     for (const row of (moduleResult.values ?? [])) moduleIds[row.code] = row.id;
-    if (!moduleIds.GRAM || !moduleIds.CE || !moduleIds.CO || !moduleIds.EO || !moduleIds.EE) throw new Error('Un des modules de formation n’est pas initialisé.');
+    if (!moduleIds.GRAM || !moduleIds.CE || !moduleIds.CO || !moduleIds.EO || !moduleIds.EE) {
+      throw new Error('Un des modules de formation n’est pas initialisé.');
+    }
+
+    cachedLevelProgress = await progress.getLevelProgress();
     moduleId = moduleIds.GRAM;
     activeModule = 'GRAM';
-    activeLevel = 'B1';
-    await refreshModuleStats();
-    updateTrainingControls();
+    activeLevel = 'A1';
 
+    await refreshModuleStats();
+    await refreshFavoritesCount();
+    await refreshDueReviewBanner();
+    updateTrainingControls();
     el.panel.hidden = false;
-    // Les commandes d'interface sont attachées uniquement si leur élément existe.
-    // Cela évite qu'un ancien index.html en cache bloque toute l'initialisation.
+
     if (el.historyButton) el.historyButton.addEventListener('click', showHistory);
-    el.moduleCards.forEach(card => {
+    if (el.favoritesButton) el.favoritesButton.addEventListener('click', () => toggleFavoritesPanel().catch(handleModuleError));
+    if (el.favoriteToggle) {
+      el.favoriteToggle.addEventListener('click', async () => {
+        const current = batch[index];
+        if (!current?.id) return;
+        await progress.toggleFavorite(current.id);
+        await refreshFavoriteButton(current);
+        await refreshFavoritesCount();
+        if (el.favoritesPanel && !el.favoritesPanel.hidden) await loadFavoritesList();
+      });
+    }
+    if (el.dueReviewButton) {
+      el.dueReviewButton.addEventListener('click', async () => {
+        reviewMode = !reviewMode;
+        await refreshDueReviewBanner();
+        await loadBatch();
+      });
+    }
+    if (el.editorialFilterToggle) {
+      el.editorialFilterToggle.addEventListener('change', async () => {
+        editorialFilterOnly = Boolean(el.editorialFilterToggle.checked);
+        await loadBatch();
+      });
+    }
+
+    el.moduleCards.forEach((card) => {
       card.addEventListener('click', () => chooseModule(card.dataset.module).catch(handleModuleError));
     });
-    el.examProfileCards.forEach(card => {
-      card.addEventListener('click', () => updateExamProfile(card.dataset.examProfile));
-    });
-    updateExamProfile(activeExamProfile);
-    if (el.feedbackShareButton) el.feedbackShareButton.addEventListener('click', shareFeedback);
-    if (el.bankFeedbackButton) el.bankFeedbackButton.addEventListener('click', () => {
-      el.feedbackSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      el.feedbackType.value = 'Nouveau thème';
-      el.feedbackMessage.focus();
-    });
-    if (el.restartModuleButton) el.restartModuleButton.addEventListener('click', async () => {
-      try {
-        await exercises.resetCursor({ moduleId, level: activeLevel });
-        await loadBatch();
-      } catch (error) {
-        handleModuleError(error);
-      }
-    });
+    if (el.bankFeedbackButton) {
+      el.bankFeedbackButton.addEventListener('click', () => {
+        el.feedbackSection?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el.feedbackType.value = 'Nouveau thème';
+        el.feedbackMessage.focus();
+      });
+    }
+    if (el.restartModuleButton) {
+      el.restartModuleButton.addEventListener('click', async () => {
+        try {
+          reviewMode = false;
+          await exercises.resetCursor({ moduleId, level: activeLevel });
+          await loadBatch();
+        } catch (error) {
+          handleModuleError(error);
+        }
+      });
+    }
     if (el.writingSubject) el.writingSubject.addEventListener('change', displayWritingSubject);
     if (el.writingAnswer) el.writingAnswer.addEventListener('input', updateWritingWordCount);
     if (el.writingSave) el.writingSave.addEventListener('click', saveWritingProduction);
     if (el.writingAnalyze) el.writingAnalyze.addEventListener('click', analyzeWritingProduction);
-    if (el.writingApplyCorrections) el.writingApplyCorrections.addEventListener('click', applyWritingCorrections);
+    if (el.writingApplyCorrections) el.writingApplyCorrections.addEventListener('click', requestApplyWritingCorrections);
+    if (el.writingApplyConfirmYes) el.writingApplyConfirmYes.addEventListener('click', confirmApplyWritingCorrections);
+    if (el.writingApplyConfirmNo) el.writingApplyConfirmNo.addEventListener('click', () => { if (el.writingApplyConfirm) el.writingApplyConfirm.hidden = true; });
     if (el.writingProductionsToggle) el.writingProductionsToggle.addEventListener('click', toggleWritingProductions);
     if (el.oralSubject) el.oralSubject.addEventListener('change', displayOralSubject);
     if (el.oralRecord) el.oralRecord.addEventListener('click', startOralRecording);
@@ -1311,27 +1710,35 @@ async function start() {
     if (el.oralProductionsToggle) el.oralProductionsToggle.addEventListener('click', toggleOralProductions);
     if (el.audioPlay) el.audioPlay.addEventListener('click', playAudio);
     if (el.audioStop) el.audioStop.addEventListener('click', stopAudio);
-    if (el.transcriptionButton) el.transcriptionButton.addEventListener('click', () => {
-      el.audioTranscript.hidden = !el.audioTranscript.hidden;
-      el.transcriptionButton.textContent = el.audioTranscript.hidden ? 'Afficher la transcription' : 'Masquer la transcription';
+    if (el.transcriptionButton) {
+      el.transcriptionButton.addEventListener('click', () => {
+        el.audioTranscript.hidden = !el.audioTranscript.hidden;
+        el.transcriptionButton.textContent = el.audioTranscript.hidden ? 'Afficher la transcription' : 'Masquer la transcription';
+      });
+    }
+    el.levelButtons.forEach((button) => {
+      button.addEventListener('click', () => chooseLevel(button.dataset.level).catch(handleModuleError));
     });
-    el.levelButtons.forEach(button => button.addEventListener('click', () => chooseLevel(button.dataset.level).catch(handleModuleError)));
+
     await loadBatch();
-    if (el.next) el.next.addEventListener('click', async () => {
-      try {
-        if (index + 1 < batch.length) {
-          index += 1;
-          await displayQuestion();
-        } else {
-          await loadBatch();
+    if (el.next) {
+      el.next.addEventListener('click', async () => {
+        try {
+          if (index + 1 < batch.length) {
+            index += 1;
+            await displayQuestion();
+          } else {
+            await loadBatch();
+          }
+        } catch (error) {
+          status('error', 'Chargement impossible', 'La question ou son document ne peut pas être chargé.', String(error?.message || error));
         }
-      } catch (error) {
-        status('error', 'Chargement impossible', 'La question ou son document ne peut pas être chargé.', String(error?.message || error));
-      }
-    });
+      });
+    }
+
     status('success', 'Exercices disponibles',
-      'Grammaire, compréhension écrite et orale, expression écrite et orale B1-B2 sont disponibles hors ligne.',
-      count + ' tables vérifiées · ' + batch.length + ' questions chargées.');
+      'Parcours progressif A1–C2, favoris, répétition espacée et ateliers EE/EO prêts hors ligne.',
+      count + ' tables vérifiées · ' + batch.length + ' question(s) chargée(s).');
   } catch (error) {
     console.error('[TCF V4.0] Initialisation impossible', error);
     status('error', 'Initialisation à vérifier',
@@ -1350,7 +1757,6 @@ function initAppDrawer() {
   const themeLabel = document.querySelector('#themeLabel');
   const themeIcon = document.querySelector('#themeIcon');
   if (!drawer || !backdrop || !trigger) return;
-
   const closeDrawer = () => {
     drawer.classList.remove('is-open');
     backdrop.hidden = true;
@@ -1366,15 +1772,15 @@ function initAppDrawer() {
   trigger.addEventListener('click', openDrawer);
   close?.addEventListener('click', closeDrawer);
   backdrop.addEventListener('click', closeDrawer);
-  drawer.querySelectorAll('[data-menu-target]').forEach(link => {
-    link.addEventListener('click', event => {
+  drawer.querySelectorAll('[data-menu-target]').forEach((link) => {
+    link.addEventListener('click', (event) => {
       event.preventDefault();
       const target = document.getElementById(link.dataset.menuTarget);
       closeDrawer();
-      target?.scrollIntoView({behavior:'smooth',block:'start'});
+      target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   });
-  const applyTheme = theme => {
+  const applyTheme = (theme) => {
     document.body.classList.toggle('theme-day', theme === 'day');
     if (themeLabel) themeLabel.textContent = theme === 'day' ? 'Passer en mode nuit' : 'Passer en mode jour';
     if (themeIcon) themeIcon.textContent = theme === 'day' ? '☾' : '☼';
@@ -1387,10 +1793,10 @@ function initAppDrawer() {
   themeToggle?.addEventListener('click', () => {
     applyTheme(document.body.classList.contains('theme-day') ? 'night' : 'day');
   });
-  document.addEventListener('keydown', event => {
+  document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeDrawer();
   });
 }
-initAppDrawer();
 
+initAppDrawer();
 start();

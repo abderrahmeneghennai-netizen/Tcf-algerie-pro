@@ -16,13 +16,16 @@ jobs:
       - name: Vérifier le schéma SQLite V4
         run: python3 tests/sqlite_schema_test.py
 
-      - name: Auditer les banques pédagogiques V4
-        run: npm run audit:content
-
       - name: Installer Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
+
+      - name: Auditer les banques pédagogiques V4
+        run: npm run audit:content
+
+      - name: Tester les services V4 (EE, EO, progression, répétition espacée, pack_versions)
+        run: npm run test:services
 
       - name: Installer les outils de génération et contrôle des icônes
         run: |
@@ -45,9 +48,35 @@ jobs:
       - name: Ajouter Android
         run: npx cap add android
 
-      - name: Autoriser le microphone
+      - name: Configurer permissions microphone et queries Android 11+ (TTS/STT)
         run: |
-          sed -i '/<manifest/a\\    <uses-permission android:name="android.permission.RECORD_AUDIO" />\\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />' android/app/src/main/AndroidManifest.xml
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
+          path = "android/app/src/main/AndroidManifest.xml"
+          tree = ET.parse(path)
+          root = tree.getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          existing_perms = {el.get(android + "name") for el in root.findall("uses-permission")}
+          for perm in ["android.permission.RECORD_AUDIO", "android.permission.MODIFY_AUDIO_SETTINGS"]:
+              if perm not in existing_perms:
+                  el = ET.SubElement(root, "uses-permission")
+                  el.set(android + "name", perm)
+          queries = root.find("queries")
+          if queries is None:
+              queries = ET.SubElement(root, "queries")
+          existing_actions = {
+              act.get(android + "name")
+              for intent in queries.findall("intent")
+              for act in intent.findall("action")
+          }
+          for action_name in ["android.intent.action.TTS_SERVICE", "android.speech.RecognitionService"]:
+              if action_name not in existing_actions:
+                  intent = ET.SubElement(queries, "intent")
+                  act = ET.SubElement(intent, "action")
+                  act.set(android + "name", action_name)
+          tree.write(path, encoding="utf-8", xml_declaration=True)
+          PY
 
       - name: Synchroniser Android
         run: npx cap sync android

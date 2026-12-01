@@ -74,23 +74,29 @@
     </section>
 
     <section class="pathways" aria-labelledby="pathwaysTitle">
+      <h2 id="pathwaysTitle" class="sr-only">Parcours d’examen</h2>
       <div class="pathway-grid">
         <button class="pathway-card pathway-canada" data-exam-profile="canada" type="button" aria-pressed="false">
           <span class="pathway-symbol" aria-hidden="true">🍁</span>
-          <div><h3>TCF Canada</h3><p>Bleu profond et rouge</p></div>
+          <div><h3>TCF Canada</h3><p>Immigration &amp; citoyenneté</p></div>
         </button>
         <button class="pathway-card pathway-quebec" data-exam-profile="quebec" type="button" aria-pressed="false">
           <span class="pathway-symbol fleur" aria-hidden="true">⚜</span>
-          <div><h3>TCF Québec</h3><p>Bleu royal et or</p></div>
+          <div><h3>TCF Québec</h3><p>Sélection du Québec</p></div>
         </button>
-        <article class="pathway-card pathway-irn">
+        <button class="pathway-card pathway-irn" data-exam-profile="irn" type="button" aria-pressed="false">
           <span class="pathway-symbol" aria-hidden="true">IRN</span>
-          <div><h3>TCF IRN</h3><p>Vert profond et or</p></div>
-        </article>
-        <article class="pathway-card pathway-public">
+          <div><h3>TCF IRN</h3><p>Intégration &amp; nationalité</p></div>
+        </button>
+        <button class="pathway-card pathway-public" data-exam-profile="public" type="button" aria-pressed="false">
           <span class="pathway-symbol" aria-hidden="true">TP</span>
-          <div><h3>TCF Tout Public</h3><p>Bleu nuit, blanc et rouge</p></div>
-        </article>
+          <div><h3>TCF Tout Public</h3><p>Études &amp; certification générale</p></div>
+        </button>
+      </div>
+      <div class="exam-profile-details" id="examProfileDetails">
+        <strong id="examProfileTitle">Parcours TCF Canada sélectionné</strong>
+        <ul id="examProfileBreakdown" class="exam-profile-breakdown"></ul>
+        <small id="examProfileTotal"></small>
       </div>
     </section>
 
@@ -121,7 +127,7 @@
       </div>
     </section>
 
-    <section class="status-card" hidden aria-live="polite">
+    <section class="status-card" id="statusCard" hidden aria-live="polite">
       <div class="status-heading"><span class="status-dot" id="statusDot"></span><h2 id="statusTitle">Initialisation en cours…</h2></div>
       <p id="statusMessage">Préparation de la base SQLite locale.</p>
       <p class="technical" id="technicalMessage">Vérification du démarrage V4.0.</p>
@@ -135,15 +141,26 @@
         </div>
         <span class="level-chip" id="levelChip">B1</span>
       </div>
-      <div class="training-controls" aria-label="Choisir un niveau">
+      <div class="training-controls" aria-label="Choisir un niveau et filtrer les exercices">
         <div class="control-group">
-          <span class="control-label">Niveau</span>
+          <span class="control-label">Niveau (progression A1 → C2)</span>
           <button class="choice-button" data-level="A1" type="button">A1</button>
           <button class="choice-button" data-level="A2" type="button">A2</button>
           <button class="choice-button" id="b1LevelButton" data-level="B1" type="button">B1</button>
           <button class="choice-button" id="b2LevelButton" data-level="B2" type="button">B2</button>
           <button class="choice-button" data-level="C1" type="button">C1</button>
           <button class="choice-button" data-level="C2" type="button">C2</button>
+        </div>
+        <p class="progression-summary" id="progressionSummary" aria-live="polite">A1 ouvert au départ · Validez ≥ 5 exercices à ≥ 70 % pour débloquer le palier suivant.</p>
+        <div class="training-toolbar" id="trainingToolbar">
+          <div class="due-review-group">
+            <span class="due-review-badge" id="dueReviewCount">Révisions du jour : 0</span>
+            <button class="secondary-button toolbar-button" id="dueReviewButton" type="button" hidden>Réviser maintenant</button>
+          </div>
+          <label class="editorial-filter">
+            <input type="checkbox" id="editorialFilterToggle" />
+            <span>Priorité éditoriale (sans gabarits/clones)</span>
+          </label>
         </div>
       </div>
       <section class="reading-support" id="readingSupport" hidden aria-labelledby="readingTitle">
@@ -240,6 +257,13 @@
           <label class="control-label" for="writingCorrectedText">Version avec corrections automatiques à relire</label>
           <textarea class="writing-answer" id="writingCorrectedText" rows="7" readonly></textarea>
           <button class="primary-button" id="writingApplyCorrections" type="button">Appliquer cette version à mon texte</button>
+          <div class="inline-confirm" id="writingApplyConfirm" hidden>
+            <span>Remplacer votre texte actuel par la version corrigée ?</span>
+            <div class="oral-actions">
+              <button class="primary-button" id="writingApplyConfirmYes" type="button">Confirmer</button>
+              <button class="secondary-button" id="writingApplyConfirmNo" type="button">Annuler</button>
+            </div>
+          </div>
 
         </section>
         <label class="control-label" for="writingSelfAssessment">Autoévaluation</label>
@@ -272,13 +296,26 @@
         <span id="scoreLabel">0 bonne(s) réponse(s) sur 0</span>
       </div>
       <article class="question-card">
-        <p class="chapter" id="chapterLabel"></p>
+        <div class="question-meta-row">
+          <p class="chapter" id="chapterLabel"></p>
+          <button class="favorite-button" id="favoriteToggleButton" type="button" aria-pressed="false">☆ Favori</button>
+        </div>
         <h3 id="questionText">Chargement de la question…</h3>
         <div class="answers" id="answers" aria-label="Choix de réponse"></div>
         <p class="feedback" id="feedback" hidden aria-live="polite"></p>
         <button class="primary-button" id="nextButton" type="button" hidden>Question suivante</button>
       </article>
-      <button class="secondary-button" id="historyButton" type="button">Voir mon historique</button>
+      <div class="history-actions-row">
+        <button class="secondary-button" id="historyButton" type="button">Voir mon historique</button>
+        <button class="secondary-button" id="favoritesButton" type="button">Mes favoris (0)</button>
+      </div>
+      <section class="history-panel" id="favoritesPanel" hidden aria-labelledby="favoritesTitle">
+        <div class="history-heading">
+          <h2 id="favoritesTitle">Mes questions favorites</h2>
+          <span id="favoritesCountLabel">0 favori</span>
+        </div>
+        <div id="favoritesList" class="history-list" aria-live="polite"></div>
+      </section>
       <section class="history-panel" id="historyPanel" hidden aria-labelledby="historyTitle">
         <div class="history-heading">
           <h2 id="historyTitle">Historique de mes réponses</h2>

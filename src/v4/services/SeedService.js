@@ -93,10 +93,36 @@ const EO_SUBJECTS = [
   { code:'eo-b2-tache3-debat', level:'B2', minutes:5, task:'Tâche 3 — Argumentation', prompt:'Le développement du numérique améliore-t-il toujours la qualité de l’éducation ? Présentez une réflexion organisée, avec des arguments, des exemples et une conclusion.', words:'Argumentation organisée', rubric:{these:'Présenter une position nuancée', arguments:'Développer des arguments', exemples:'Illustrer les idées', coherence:'Construire un discours structuré'} }
 ];
 
+const SEED_COMPLETE_CHECKSUM = 'builtin-seed-v4-complete';
+
 export class SeedService {
   constructor(database) { this.database = database; }
 
   async ensureInitialContent() {
+    const expectedExercises = GRAMMAR_QUESTIONS.length + CE_QUESTIONS.length + CO_QUESTIONS.length;
+    const expectedSubjects = EE_SUBJECTS.length + EO_SUBJECTS.length;
+    const fastCheck = await this.database.query(
+      `SELECT p.id,
+              (SELECT COUNT(*) FROM pack_versions pv WHERE pv.pack_id = p.id AND pv.checksum = ?) AS has_checksum,
+              (SELECT COUNT(*) FROM exercices e WHERE e.pack_id = p.id) AS ex_count,
+              (SELECT COUNT(*) FROM sujets_expression s WHERE s.pack_id = p.id) AS sub_count,
+              (SELECT COUNT(*) FROM modules WHERE code IN ('GRAM', 'CE', 'CO', 'EO', 'EE') AND is_active = 1) AS mod_count
+       FROM packs p
+       WHERE p.code = 'pack_free_discovery'
+       LIMIT 1`,
+      [SEED_COMPLETE_CHECKSUM]
+    );
+    const statusRow = fastCheck.values?.[0];
+    if (
+      statusRow &&
+      Number(statusRow.has_checksum) > 0 &&
+      Number(statusRow.ex_count) >= expectedExercises &&
+      Number(statusRow.sub_count) >= expectedSubjects &&
+      Number(statusRow.mod_count) === 5
+    ) {
+      return { code: 'pack_free_discovery', skipped: true };
+    }
+
     await this.database.transaction(async (db) => {
       await db.run("INSERT OR IGNORE INTO modules (code, name, is_active) VALUES (?, ?, 1)", ['GRAM', 'Grammaire']);
       await db.run("INSERT OR IGNORE INTO modules (code, name, is_active) VALUES (?, ?, 1)", ['CE', 'Compréhension écrite']);
@@ -231,6 +257,11 @@ export class SeedService {
             subject.minutes, subject.words, JSON.stringify(subject.rubric)]
         );
       }
+      await db.run(
+        "INSERT OR IGNORE INTO pack_versions (pack_id, version_number, checksum) VALUES (?, 4, ?)",
+        [packId, SEED_COMPLETE_CHECKSUM]
+      );
     });
+    return { code: 'pack_free_discovery', skipped: false };
   }
 }
