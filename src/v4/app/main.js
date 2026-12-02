@@ -114,7 +114,10 @@ const el = {
   feedbackShareButton: document.querySelector('#feedbackShareButton'),
   feedbackStatus: document.querySelector('#feedbackStatus'),
   feedbackExport: document.querySelector('#feedbackExport'),
-  feedbackSection: document.querySelector('#feedbackSection')
+  feedbackSection: document.querySelector('#feedbackSection'),
+  subscriptionModal: document.querySelector('#subscriptionModal'),
+  subscriptionClose: document.querySelector('#subscriptionClose'),
+  subscriptionStatus: document.querySelector('#subscriptionStatus')
 };
 
 const exercises = new ExerciseService(sqliteDatabase);
@@ -1506,7 +1509,7 @@ function updateTrainingControls() {
   el.levelButtons.forEach((button) => {
     const lvl = button.dataset.level;
     const info = progressMap.get(lvl);
-    const unlocked = info ? info.unlocked : lvl === 'A1';
+    const unlocked = lvl === 'A2' ? false : (info ? info.unlocked : lvl === 'A1');
     button.classList.toggle('selected', lvl === activeLevel);
     button.classList.toggle('is-locked', !unlocked);
     button.setAttribute('aria-disabled', String(!unlocked));
@@ -1549,7 +1552,25 @@ async function chooseModule(code) {
     batch.length + ' question(s) chargée(s).');
 }
 
+function openSubscriptionModal() {
+  if (!el.subscriptionModal) return;
+  if (el.subscriptionStatus) el.subscriptionStatus.textContent = '';
+  el.subscriptionModal.hidden = false;
+  el.subscriptionModal.setAttribute('aria-hidden', 'false');
+  if (el.subscriptionClose) el.subscriptionClose.focus();
+}
+
+function closeSubscriptionModal() {
+  if (!el.subscriptionModal) return;
+  el.subscriptionModal.hidden = true;
+  el.subscriptionModal.setAttribute('aria-hidden', 'true');
+}
+
 async function chooseLevel(level) {
+  if (level === 'A2') {
+    openSubscriptionModal();
+    return;
+  }
   const info = cachedLevelProgress.find((item) => item.level === level);
   if (info && !info.unlocked) {
     if (el.progressionSummary) {
@@ -1718,6 +1739,15 @@ async function start() {
     }
     el.levelButtons.forEach((button) => {
       button.addEventListener('click', () => chooseLevel(button.dataset.level).catch(handleModuleError));
+    });
+    if (el.subscriptionClose) el.subscriptionClose.addEventListener('click', closeSubscriptionModal);
+    if (el.subscriptionModal) {
+      el.subscriptionModal.addEventListener('click', (event) => {
+        if (event.target === el.subscriptionModal) closeSubscriptionModal();
+      });
+    }
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') closeSubscriptionModal();
     });
 
     await loadBatch();
