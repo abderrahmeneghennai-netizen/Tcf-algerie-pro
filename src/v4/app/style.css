@@ -1056,3 +1056,25 @@ body.theme-day .subscription-dialog{background:linear-gradient(155deg,#fff,#edf3
 body.theme-day .subscription-dialog h2,body.theme-day .subscription-plan strong{color:#172238}
 body.theme-day .subscription-intro,body.theme-day .subscription-plan small,body.theme-day .subscription-note{color:#526176}
 @media(max-width:380px){.subscription-dialog{padding:24px 14px 18px}.subscription-dialog h2{font-size:21px}.subscription-plan strong{font-size:20px}}
+
+
+/* Lisibilité des tarifs Premium, notamment en mode jour et sur petit écran */
+.subscription-plan{box-sizing:border-box;min-width:0}
+.subscription-plan strong{white-space:nowrap;font-size:clamp(18px,5vw,23px);letter-spacing:0}
+body.theme-day .subscription-plan{
+  background:#ffffff;
+  border-color:#9aaec5;
+}
+body.theme-day .subscription-plan-featured{
+  background:#fff7df;
+  border:2px solid #b8872d;
+}
+body.theme-day .subscription-duration{color:#805400}
+body.theme-day .subscription-plan strong{color:#172238}
+body.theme-day .subscription-plan small{color:#394b63;font-size:12px}
+body.theme-day .subscription-note{color:#394b63}
+@media(max-width:380px){
+  .subscription-plans{grid-template-columns:1fr}
+  .subscription-plan{min-height:104px;padding:12px}
+  .subscription-plan strong{font-size:23px}
+}
