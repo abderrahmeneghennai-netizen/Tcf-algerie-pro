@@ -1509,7 +1509,7 @@ function updateTrainingControls() {
   el.levelButtons.forEach((button) => {
     const lvl = button.dataset.level;
     const info = progressMap.get(lvl);
-    const unlocked = lvl === 'A2' ? false : (info ? info.unlocked : lvl === 'A1');
+    const unlocked = lvl === 'A1';
     button.classList.toggle('selected', lvl === activeLevel);
     button.classList.toggle('is-locked', !unlocked);
     button.setAttribute('aria-disabled', String(!unlocked));
@@ -1520,7 +1520,7 @@ function updateTrainingControls() {
   if (el.progressionSummary) {
     const activeInfo = progressMap.get(activeLevel);
     el.progressionSummary.textContent = activeInfo?.reason ||
-      'A1 ouvert au départ · Validez ≥ 5 exercices à ≥ 70 % pour débloquer le palier suivant.';
+      'A1 ouvert · Les autres niveaux sont réservés à Premium.';
   }
 }
 
@@ -1552,8 +1552,10 @@ async function chooseModule(code) {
     batch.length + ' question(s) chargée(s).');
 }
 
-function openSubscriptionModal() {
+function openSubscriptionModal(level = 'A2') {
   if (!el.subscriptionModal) return;
+  const title = document.querySelector('#subscriptionTitle');
+  if (title) title.textContent = 'Débloquez le niveau ' + level;
   if (el.subscriptionStatus) el.subscriptionStatus.textContent = '';
   el.subscriptionModal.hidden = false;
   el.subscriptionModal.setAttribute('aria-hidden', 'false');
@@ -1567,8 +1569,8 @@ function closeSubscriptionModal() {
 }
 
 async function chooseLevel(level) {
-  if (level === 'A2') {
-    openSubscriptionModal();
+  if (level !== 'A1') {
+    openSubscriptionModal(level);
     return;
   }
   const info = cachedLevelProgress.find((item) => item.level === level);
