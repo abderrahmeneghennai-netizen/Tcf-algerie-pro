@@ -151,3 +151,59 @@ jobs:
         with:
           name: TCF-Algerie-Pro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  publier-apk:
+    # Publie l'APK compilé dans une Release GitHub au lien direct stable (utilisé par le site vitrine).
+    # Ne s'exécute que sur la branche v4-development, après une compilation réussie.
+    needs: build
+    if: github.ref == 'refs/heads/v4-development'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Télécharger l'APK compilé
+        uses: actions/download-artifact@v4
+        with:
+          name: TCF-Algerie-Pro-APK
+
+      - name: Contrôler l'APK
+        run: |
+          set -euo pipefail
+          cp app-debug.apk TCF-Pro.apk
+          unzip -tq TCF-Pro.apk
+          unzip -l TCF-Pro.apk | grep -q "AndroidManifest.xml"
+          unzip -l TCF-Pro.apk | grep -q "assets/public/index.html"
+          SIZE=$(stat -c %s TCF-Pro.apk)
+          test "$SIZE" -gt 1000000
+          AAPT=$(ls "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/*/aapt 2>/dev/null | sort -V | tail -1 || true)
+          if [ -n "$AAPT" ]; then
+            "$AAPT" dump badging TCF-Pro.apk | tee badging.txt | head -3
+            grep -q "package: name='dz.tcfalgerie.pro'" badging.txt
+          else
+            echo "aapt introuvable : contrôle du nom de paquet ignoré."
+          fi
+          sha256sum TCF-Pro.apk | tee TCF-Pro.apk.sha256
+
+      - name: Publier la Release apk-v4-latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          SHA256=$(cut -d' ' -f1 TCF-Pro.apk.sha256)
+          SHORT=$(echo "${GITHUB_SHA}" | cut -c1-7)
+          cat > notes.md <<NOTES
+          Application Android TCF PRO V4.0 (version de test signée en mode debug).
+
+          - Commit : ${SHORT}
+          - Taille : $(stat -c %s TCF-Pro.apk) octets
+          - SHA-256 : ${SHA256}
+
+          Lien direct : https://github.com/${GITHUB_REPOSITORY}/releases/download/apk-v4-latest/TCF-Pro.apk
+          NOTES
+          gh release delete apk-v4-latest --cleanup-tag --yes --repo "${GITHUB_REPOSITORY}" || true
+          gh release create apk-v4-latest TCF-Pro.apk TCF-Pro.apk.sha256 \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --title "TCF PRO V4.0 — APK Android" \
+            --notes-file notes.md
