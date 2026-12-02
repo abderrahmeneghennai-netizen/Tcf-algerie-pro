@@ -1018,3 +1018,41 @@ body.theme-day .due-review-badge,body.theme-day .favorite-button{color:#8a641c!i
 body.theme-day .training-toolbar{border-top-color:#d7deea!important}
 body.theme-day .inline-confirm{background:#fff8e8!important;border-color:#d8b66a!important;color:#172238!important}
 @media(max-width:520px){.history-actions-row{grid-template-columns:1fr}}
+
+
+/* Fenêtre d'abonnement Premium — ouverture depuis le niveau A2 */
+.subscription-overlay{
+  position:fixed;inset:0;z-index:1000;display:grid;place-items:center;
+  padding:18px;background:rgba(2,8,18,.82);backdrop-filter:blur(5px)
+}
+.subscription-overlay[hidden]{display:none!important}
+.subscription-dialog{
+  position:relative;width:min(100%,430px);padding:26px 20px 22px;
+  border:1px solid #b98e42;border-radius:20px;
+  background:linear-gradient(155deg,#18365b,#081426 82%);
+  box-shadow:0 22px 70px rgba(0,0,0,.55);text-align:center
+}
+.subscription-close{
+  position:absolute;right:13px;top:9px;width:36px;height:36px;
+  border:1px solid #526985;border-radius:50%;background:#102744;
+  color:#f4f6fb;font-size:25px;line-height:1;cursor:pointer
+}
+.subscription-dialog .eyebrow{margin:3px 0 9px}
+.subscription-dialog h2{margin:0;color:#f4f6fb;font-size:24px}
+.subscription-intro{margin:10px 0 18px;color:#c5d0df;line-height:1.5}
+.subscription-plans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.subscription-plan{
+  display:flex;flex-direction:column;gap:8px;justify-content:center;
+  min-height:128px;padding:14px 8px;border:1px solid #49617f;
+  border-radius:14px;background:#102744
+}
+.subscription-plan-featured{border:2px solid #e5bd68;background:linear-gradient(145deg,#243d5d,#102744)}
+.subscription-duration{color:#e5bd68;font-size:14px;font-weight:800}
+.subscription-plan strong{color:#fff;font-size:23px}
+.subscription-plan small{color:#b8c7d9;font-size:11px}
+.subscription-note{margin:17px 0 0;color:#aab8ca;font-size:12px;line-height:1.55}
+.subscription-status{min-height:0;margin:8px 0 0;color:#e5bd68;font-size:12px}
+body.theme-day .subscription-dialog{background:linear-gradient(155deg,#fff,#edf3fa);color:#172238}
+body.theme-day .subscription-dialog h2,body.theme-day .subscription-plan strong{color:#172238}
+body.theme-day .subscription-intro,body.theme-day .subscription-plan small,body.theme-day .subscription-note{color:#526176}
+@media(max-width:380px){.subscription-dialog{padding:24px 14px 18px}.subscription-dialog h2{font-size:21px}.subscription-plan strong{font-size:20px}}
