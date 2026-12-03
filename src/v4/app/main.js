@@ -1538,10 +1538,12 @@ async function chooseModule(code) {
   if (code === 'EO') {
     closeWritingModule();
     await openOralModule();
+    el.panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   if (code === 'EE') {
     await openWritingModule();
+    el.panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     return;
   }
   closeWritingModule();
@@ -1552,6 +1554,7 @@ async function chooseModule(code) {
   status('success', 'Module chargé',
     moduleName + ' — niveau ' + activeLevel + ' : exercices disponibles hors ligne.',
     batch.length + ' question(s) chargée(s).');
+  el.panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function openSubscriptionModal(level = 'A2') {
@@ -1818,6 +1821,16 @@ function initAppDrawer() {
         target.hidden = !target.hidden;
         link.setAttribute('aria-expanded', String(!target.hidden));
         if (!target.hidden) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (target?.id === 'aboutInfo') {
+        target.open = true;
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (link.dataset.menuTarget?.startsWith('moduleCard') && target) {
+        closeDrawer();
+        target.click();
         return;
       }
       if (target && drawer.contains(target)) {
