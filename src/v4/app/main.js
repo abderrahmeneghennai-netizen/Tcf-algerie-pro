@@ -1557,11 +1557,20 @@ async function chooseModule(code) {
   el.panel?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-function openSubscriptionModal(level = 'A2') {
+function openSubscriptionModal() {
   if (!el.subscriptionModal) return;
+  const profile = EXAM_PROFILES[activeExamProfile] || EXAM_PROFILES.canada;
   const title = document.querySelector('#subscriptionTitle');
-  if (title) title.textContent = 'Débloquez le niveau ' + level;
+  const examName = document.querySelector('#subscriptionExamName');
+  const continueButton = document.querySelector('#subscriptionContinue');
+  if (title) title.textContent = 'Débloquez votre examen';
+  if (examName) examName.textContent = profile.name;
   if (el.subscriptionStatus) el.subscriptionStatus.textContent = '';
+  document.querySelectorAll('[data-subscription-plan]').forEach((button) => {
+    button.classList.remove('is-selected');
+    button.setAttribute('aria-pressed', 'false');
+  });
+  if (continueButton) continueButton.disabled = true;
   el.subscriptionModal.hidden = false;
   el.subscriptionModal.setAttribute('aria-hidden', 'false');
   if (el.subscriptionClose) el.subscriptionClose.focus();
@@ -1575,7 +1584,7 @@ function closeSubscriptionModal() {
 
 async function chooseLevel(level) {
   if (level !== 'A1') {
-    openSubscriptionModal(level);
+    openSubscriptionModal();
     return;
   }
   const info = cachedLevelProgress.find((item) => item.level === level);
@@ -1748,6 +1757,29 @@ async function start() {
       button.addEventListener('click', () => chooseLevel(button.dataset.level).catch(handleModuleError));
     });
     if (el.subscriptionClose) el.subscriptionClose.addEventListener('click', closeSubscriptionModal);
+    document.querySelectorAll('[data-subscription-plan]').forEach((button) => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('[data-subscription-plan]').forEach((plan) => {
+          const selected = plan === button;
+          plan.classList.toggle('is-selected', selected);
+          plan.setAttribute('aria-pressed', String(selected));
+        });
+        const continueButton = document.querySelector('#subscriptionContinue');
+        if (continueButton) continueButton.disabled = false;
+        if (el.subscriptionStatus) {
+          const duration = button.dataset.subscriptionPlan === '1' ? '1 mois à 1 200 DA' : '3 mois à 3 000 DA';
+          el.subscriptionStatus.textContent = 'Formule choisie : ' + duration + '. Le paiement sera proposé lorsque la solution de paiement sera connectée.';
+        }
+      });
+    });
+    const subscriptionContinue = document.querySelector('#subscriptionContinue');
+    if (subscriptionContinue) {
+      subscriptionContinue.addEventListener('click', () => {
+        if (el.subscriptionStatus) {
+          el.subscriptionStatus.textContent = 'Le paiement en ligne n’est pas encore disponible. Votre abonnement n’a pas été activé et aucun montant n’a été débité.';
+        }
+      });
+    }
     if (el.subscriptionModal) {
       el.subscriptionModal.addEventListener('click', (event) => {
         if (event.target === el.subscriptionModal) closeSubscriptionModal();
@@ -1814,7 +1846,7 @@ function initAppDrawer() {
       const target = document.getElementById(link.dataset.menuTarget);
       if (target?.id === 'subscriptionModal') {
         closeDrawer();
-        openSubscriptionModal('Premium');
+        openSubscriptionModal();
         return;
       }
       if (target?.id === 'modulesTitle') {
