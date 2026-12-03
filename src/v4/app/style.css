@@ -1093,3 +1093,19 @@ body.theme-day .contact-section h2,body.theme-day .contact-button span{color:#8a
 body.theme-day .contact-section p,body.theme-day .contact-section small{color:#526176}
 body.theme-day .contact-button{color:#172238;border-color:#c69b43}
 body.theme-day .contact-button:active{background:#fff8e8}
+
+/* Réglages : taille du texte, audio, partage, informations */
+.drawer-setting{padding:10px 12px;font-size:14px;font-weight:650}
+.drawer-choices{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+.drawer-choices button{min-height:40px;padding:6px 2px;border:1px solid #405675;border-radius:9px;background:#142945;color:#f4f6fb;font:inherit;font-size:12px;cursor:pointer}
+.drawer-choices button.selected{border-color:#e5bd68;background:#e5bd68;color:#081426;font-weight:800}
+.drawer-share-status{margin:0;padding:0 12px;color:#e5bd68;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.drawer-info{padding:10px 12px;font-size:14px}
+.drawer-info summary{min-height:28px;font-weight:650;cursor:pointer}
+.drawer-info p{margin:8px 0 0;color:#aab8ca;font-size:12px;line-height:1.55}
+body.theme-day .drawer-choices button{background:#fff;border-color:#cbd5e1;color:#172238}
+body.theme-day .drawer-choices button.selected{background:#e5bd68;border-color:#b8872d}
+body.theme-day .drawer-share-status{color:#8a641c}
+body.theme-day .drawer-info p{color:#526176}
+body[data-text-size="large"] :is(.exercise-panel,.feedback-section,.contact-section){zoom:1.12}
+body[data-text-size="xlarge"] :is(.exercise-panel,.feedback-section,.contact-section){zoom:1.25}

@@ -1,4 +1,5 @@
 import './style.css';
+import { initSettings, getSpeechRate } from './settings.js';
 import schemaSql from '../../../database/schema-v4.sql?raw';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -370,7 +371,7 @@ async function playAudio() {
     await TextToSpeech.speak({
       text: audioToPlay.transcription,
       lang: language,
-      rate: 1.0,
+      rate: getSpeechRate(),
       pitch: 1,
       volume: 1
     });
@@ -1831,4 +1832,5 @@ function initAppDrawer() {
 }
 
 initAppDrawer();
+initSettings();
 start();
