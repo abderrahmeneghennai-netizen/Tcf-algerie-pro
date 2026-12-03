@@ -1832,7 +1832,7 @@ async function start() {
             return;
           }
           await navigator.share({ ...shareData, files: [file] });
-          if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Partage lancé. Votre abonnement sera activé après vérification manuelle du paiement.';
+          if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Partage lancé. Activation après vérification.';
         } catch (error) {
           if (error?.name === 'AbortError') {
             if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Partage annulé. Votre abonnement n’a pas été activé.';
