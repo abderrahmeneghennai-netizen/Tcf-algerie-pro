@@ -119,7 +119,11 @@ const el = {
   feedbackSection: document.querySelector('#feedbackSection'),
   subscriptionModal: document.querySelector('#subscriptionModal'),
   subscriptionClose: document.querySelector('#subscriptionClose'),
-  subscriptionStatus: document.querySelector('#subscriptionStatus')
+  subscriptionStatus: document.querySelector('#subscriptionStatus'),
+  paymentProof: document.querySelector('#paymentProof'),
+  paymentProofPhoto: document.querySelector('#paymentProofPhoto'),
+  paymentPhotoName: document.querySelector('#paymentPhotoName'),
+  paymentShareButton: document.querySelector('#paymentShareButton')
 };
 
 const exercises = new ExerciseService(sqliteDatabase);
@@ -1566,6 +1570,10 @@ function openSubscriptionModal() {
   if (title) title.textContent = 'Débloquez votre examen';
   if (examName) examName.textContent = profile.name;
   if (el.subscriptionStatus) el.subscriptionStatus.textContent = '';
+  if (el.paymentProof) el.paymentProof.hidden = true;
+  if (el.paymentProofPhoto) el.paymentProofPhoto.value = '';
+  if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Aucune photo sélectionnée.';
+  if (el.paymentShareButton) el.paymentShareButton.disabled = true;
   document.querySelectorAll('[data-subscription-plan]').forEach((button) => {
     button.classList.remove('is-selected');
     button.setAttribute('aria-pressed', 'false');
@@ -1768,15 +1776,69 @@ async function start() {
         if (continueButton) continueButton.disabled = false;
         if (el.subscriptionStatus) {
           const duration = button.dataset.subscriptionPlan === '1' ? '1 mois à 1 200 DA' : '3 mois à 3 000 DA';
-          el.subscriptionStatus.textContent = 'Formule choisie : ' + duration + '. Le paiement sera proposé lorsque la solution de paiement sera connectée.';
+          el.subscriptionStatus.textContent = 'Formule choisie : ' + duration + '.';
         }
       });
     });
     const subscriptionContinue = document.querySelector('#subscriptionContinue');
     if (subscriptionContinue) {
       subscriptionContinue.addEventListener('click', () => {
-        if (el.subscriptionStatus) {
-          el.subscriptionStatus.textContent = 'Le paiement en ligne n’est pas encore disponible. Votre abonnement n’a pas été activé et aucun montant n’a été débité.';
+        const selectedPlan = document.querySelector('[data-subscription-plan].is-selected');
+        if (!selectedPlan) return;
+        if (el.paymentProof) el.paymentProof.hidden = false;
+        if (el.paymentProof) el.paymentProof.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Effectuez votre virement BaridiMob, puis ajoutez une photo du reçu.';
+      });
+    }
+    if (el.paymentProofPhoto) {
+      el.paymentProofPhoto.addEventListener('change', () => {
+        const file = el.paymentProofPhoto.files && el.paymentProofPhoto.files[0];
+        if (!file) {
+          if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Aucune photo sélectionnée.';
+          if (el.paymentShareButton) el.paymentShareButton.disabled = true;
+          return;
+        }
+        if (!file.type || !file.type.startsWith('image/')) {
+          el.paymentProofPhoto.value = '';
+          if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Veuillez choisir une image.';
+          if (el.paymentShareButton) el.paymentShareButton.disabled = true;
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          el.paymentProofPhoto.value = '';
+          if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Photo trop volumineuse. Choisissez une image de moins de 10 Mo.';
+          if (el.paymentShareButton) el.paymentShareButton.disabled = true;
+          return;
+        }
+        if (el.paymentPhotoName) el.paymentPhotoName.textContent = file.name;
+        if (el.paymentShareButton) el.paymentShareButton.disabled = false;
+        if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Photo prête à être partagée.';
+      });
+    }
+    if (el.paymentShareButton) {
+      el.paymentShareButton.addEventListener('click', async () => {
+        const file = el.paymentProofPhoto?.files?.[0];
+        const selectedPlan = document.querySelector('[data-subscription-plan].is-selected');
+        if (!file || !selectedPlan) return;
+        const profile = EXAM_PROFILES[activeExamProfile] || EXAM_PROFILES.canada;
+        const duration = selectedPlan.dataset.subscriptionPlan === '1' ? '1 mois - 1 200 DA' : '3 mois - 3 000 DA';
+        const shareData = {
+          title: 'Justificatif de paiement TCF Pro',
+          text: 'Justificatif BaridiMob — ' + profile.name + ' — ' + duration + '. Merci de vérifier le paiement.'
+        };
+        try {
+          if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) {
+            if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Le partage de photo n’est pas disponible sur cet appareil. Ouvrez WhatsApp et joignez manuellement la photo sélectionnée.';
+            return;
+          }
+          await navigator.share({ ...shareData, files: [file] });
+          if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Partage lancé. Votre abonnement sera activé après vérification manuelle du paiement.';
+        } catch (error) {
+          if (error?.name === 'AbortError') {
+            if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Partage annulé. Votre abonnement n’a pas été activé.';
+          } else if (el.subscriptionStatus) {
+            el.subscriptionStatus.textContent = 'Impossible de partager la photo. Vous pouvez la joindre manuellement dans WhatsApp.';
+          }
         }
       });
     }
