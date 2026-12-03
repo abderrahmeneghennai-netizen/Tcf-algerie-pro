@@ -1177,3 +1177,40 @@ body.theme-day .payment-proof-copy,body.theme-day .payment-proof-help{color:#526
 body.theme-day .payment-photo-picker{background:#fff;color:#172238;border-color:#b8872d}
 body.theme-day .payment-photo-picker small{color:#526176}
 body.theme-day .payment-photo-name{color:#805400}
+
+
+/* Ajustements validés — tarifs encadrés en or et fenêtre Premium défilante */
+.subscription-plan,
+.subscription-plan-featured{
+  border:1px solid #e5bd68!important;
+  background:#102744!important;
+}
+body.theme-day .subscription-plan,
+body.theme-day .subscription-plan-featured{
+  border:1px solid #c69b43!important;
+  background:#fff!important;
+}
+.subscription-plan.is-selected{
+  border:2px solid #e5bd68!important;
+  box-shadow:0 0 0 3px rgba(229,189,104,.16),0 8px 22px rgba(0,0,0,.18)!important;
+}
+body.theme-day .subscription-plan.is-selected{
+  border:2px solid #a97827!important;
+  box-shadow:0 0 0 3px rgba(169,120,39,.14)!important;
+}
+.subscription-overlay{
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:12px;
+}
+.subscription-dialog{
+  box-sizing:border-box;
+  max-height:calc(100vh - 24px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+}
+@supports (height: 100dvh){
+  .subscription-dialog{max-height:calc(100dvh - 24px)}
+}
