@@ -1817,6 +1817,14 @@ function initAppDrawer() {
         openSubscriptionModal('Premium');
         return;
       }
+      if (target?.id === 'modulesTitle') {
+        const subnav = drawer.querySelector('.drawer-subnav');
+        if (subnav) {
+          subnav.hidden = !subnav.hidden;
+          link.setAttribute('aria-expanded', String(!subnav.hidden));
+        }
+        return;
+      }
       if (target?.id === 'drawerSettings') {
         target.hidden = !target.hidden;
         link.setAttribute('aria-expanded', String(!target.hidden));
