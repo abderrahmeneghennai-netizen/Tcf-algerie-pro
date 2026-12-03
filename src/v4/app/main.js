@@ -1814,6 +1814,12 @@ function initAppDrawer() {
         openSubscriptionModal('Premium');
         return;
       }
+      if (target?.id === 'drawerSettings') {
+        target.hidden = !target.hidden;
+        link.setAttribute('aria-expanded', String(!target.hidden));
+        if (!target.hidden) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       if (target && drawer.contains(target)) {
         target.scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
