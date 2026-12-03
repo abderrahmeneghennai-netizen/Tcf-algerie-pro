@@ -1809,6 +1809,15 @@ function initAppDrawer() {
     link.addEventListener('click', (event) => {
       event.preventDefault();
       const target = document.getElementById(link.dataset.menuTarget);
+      if (target?.id === 'subscriptionModal') {
+        closeDrawer();
+        openSubscriptionModal('Premium');
+        return;
+      }
+      if (target && drawer.contains(target)) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       closeDrawer();
       target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
