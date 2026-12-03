@@ -188,9 +188,10 @@ jobs:
 
   publier-apk:
     # Publie l'APK compilé dans une Release GitHub au lien direct stable (utilisé par le site vitrine).
-    # Ne s'exécute que sur la branche v4-development, après une compilation réussie.
+    # Ne s'exécute que sur la branche v4-development, après une compilation réussie
+    # lancée à la main : un simple envoi ne remplace jamais l'APK public.
     needs: build
-    if: github.ref == 'refs/heads/v4-development' && (needs.build.outputs.signe == 'true' || inputs.publier_sans_cle == true)
+    if: github.ref == 'refs/heads/v4-development' && github.event_name == 'workflow_dispatch' && (needs.build.outputs.signe == 'true' || inputs.publier_sans_cle == true)
     runs-on: ubuntu-latest
     permissions:
       contents: write

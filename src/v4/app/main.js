@@ -1,5 +1,6 @@
 import './style.css';
 import { initSettings, getSpeechRate } from './settings.js';
+import { initReminder } from './reminder.js';
 import schemaSql from '../../../database/schema-v4.sql?raw';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -1788,7 +1789,6 @@ function initAppDrawer() {
   const close = document.querySelector('#drawerClose');
   const themeToggle = document.querySelector('#themeToggle');
   const themeLabel = document.querySelector('#themeLabel');
-  const themeIcon = document.querySelector('#themeIcon');
   if (!drawer || !backdrop || !trigger) return;
   const closeDrawer = () => {
     drawer.classList.remove('is-open');
@@ -1816,7 +1816,6 @@ function initAppDrawer() {
   const applyTheme = (theme) => {
     document.body.classList.toggle('theme-day', theme === 'day');
     if (themeLabel) themeLabel.textContent = theme === 'day' ? 'Passer en mode nuit' : 'Passer en mode jour';
-    if (themeIcon) themeIcon.textContent = theme === 'day' ? '☾' : '☼';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'day' ? '#f2f5fa' : '#081426');
     try { localStorage.setItem('tcf-v4-theme', theme); } catch { /* stockage facultatif */ }
   };
@@ -1833,4 +1832,5 @@ function initAppDrawer() {
 
 initAppDrawer();
 initSettings();
+initReminder();
 start();

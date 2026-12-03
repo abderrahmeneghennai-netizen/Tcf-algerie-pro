@@ -1109,3 +1109,17 @@ body.theme-day .drawer-share-status{color:#8a641c}
 body.theme-day .drawer-info p{color:#526176}
 body[data-text-size="large"] :is(.exercise-panel,.feedback-section,.contact-section){zoom:1.12}
 body[data-text-size="xlarge"] :is(.exercise-panel,.feedback-section,.contact-section){zoom:1.25}
+
+/* Icône jour/nuit et rappel quotidien */
+#themeIcon{display:flex;justify-content:center}
+#themeIcon svg{width:22px;height:22px}
+#themeIcon .icon-moon,body.theme-day #themeIcon .icon-sun{display:none}
+body.theme-day #themeIcon .icon-moon{display:block}
+.drawer-reminder{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.drawer-reminder input,.drawer-reminder button{min-height:40px;padding:6px 8px;border:1px solid #405675;border-radius:9px;background:#142945;color:#f4f6fb;font:inherit;font-size:12px}
+.drawer-reminder input{color-scheme:dark}
+.drawer-reminder button{border-color:#e5bd68;cursor:pointer}
+.drawer-reminder button[hidden]{display:none}
+.drawer-reminder-status{margin:6px 0 0;color:#aab8ca;font-size:12px;font-weight:400;line-height:1.5}
+body.theme-day .drawer-reminder input,body.theme-day .drawer-reminder button{background:#fff;color:#172238;border-color:#c69b43;color-scheme:light}
+body.theme-day .drawer-reminder-status{color:#526176}

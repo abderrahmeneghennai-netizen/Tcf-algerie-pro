@@ -59,7 +59,7 @@
       </nav>
       <div class="drawer-divider"></div>
       <p class="drawer-section-label">PARAMÈTRES</p>
-      <button class="drawer-theme" id="themeToggle" type="button"><span id="themeIcon">☼</span><span id="themeLabel">Passer en mode jour</span></button>
+      <button class="drawer-theme" id="themeToggle" type="button"><span id="themeIcon" aria-hidden="true"><svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><svg class="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500Z" fill="currentColor"/><path d="M17 3l.9 2.1L20 6l-2.1.9L17 9l-.9-2.1L14 6l2.1-.9Z" fill="currentColor"/></svg></span><span id="themeLabel">Passer en mode jour</span></button>
       <div class="drawer-setting" role="group" aria-labelledby="textSizeLabel">
         <span id="textSizeLabel">Taille du texte (exercices)</span>
         <div class="drawer-choices">
@@ -75,6 +75,15 @@
           <button type="button" data-audio-rate="normal">Normale</button>
           <button type="button" data-audio-rate="fast">Rapide</button>
         </div>
+      </div>
+      <div class="drawer-setting" role="group" aria-labelledby="reminderLabel">
+        <label id="reminderLabel" for="reminderTime">Rappel quotidien</label>
+        <div class="drawer-reminder">
+          <input id="reminderTime" type="time" value="19:00">
+          <button type="button" id="reminderEnable">Activer</button>
+          <button type="button" id="reminderDisable" hidden>Désactiver</button>
+        </div>
+        <p class="drawer-reminder-status" id="reminderStatus" aria-live="polite"></p>
       </div>
       <button class="drawer-theme" id="shareAppButton" type="button"><span aria-hidden="true">↗</span> Partager l’application</button>
       <p class="drawer-share-status" id="shareAppStatus" aria-live="polite"></p>
