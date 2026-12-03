@@ -396,7 +396,20 @@
           </button>
         </div>
         <button class="subscription-continue" id="subscriptionContinue" type="button" disabled>Continuer</button>
-        <p class="subscription-note">Chaque abonnement débloque uniquement l’examen affiché. Le paiement en ligne n’est pas encore connecté : aucun paiement ni activation ne sera effectué ici.</p>
+        <section class="payment-proof" id="paymentProof" hidden aria-label="Envoi du justificatif BaridiMob">
+          <p class="payment-proof-title">Paiement par BaridiMob</p>
+          <p class="payment-proof-copy">Effectuez votre virement, puis choisissez une photo de votre justificatif.</p>
+          <label class="payment-photo-picker" for="paymentProofPhoto">
+            <span aria-hidden="true">▧</span>
+            <strong>Ajouter une photo du justificatif</strong>
+            <small>Une simple photo du reçu suffit.</small>
+          </label>
+          <input id="paymentProofPhoto" class="payment-proof-input" type="file" accept="image/*" capture="environment">
+          <p class="payment-photo-name" id="paymentPhotoName" aria-live="polite">Aucune photo sélectionnée.</p>
+          <button class="subscription-continue payment-share" id="paymentShareButton" type="button" disabled>Envoyer mon justificatif</button>
+          <p class="payment-proof-help">Le bouton ouvre le menu de partage Android. Choisissez WhatsApp pour nous transmettre la photo. L’abonnement sera activé après vérification manuelle.</p>
+        </section>
+        <p class="subscription-note">Chaque abonnement débloque uniquement l’examen affiché. Le paiement BaridiMob est vérifié manuellement : aucun abonnement n’est activé avant confirmation.</p>
         <p class="subscription-status" id="subscriptionStatus" aria-live="polite"></p>
       </div>
     </section>
