@@ -26,7 +26,7 @@
   </div>
   <main class="app-shell" id="top">
     <header class="topbar">
-      <button class="menu-trigger settings-trigger" id="menuTrigger" type="button" aria-label="Ouvrir les paramètres" aria-controls="appDrawer" aria-expanded="false" title="Paramètres"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Z"/><path d="m19.4 13.5 1.1.9-1.1 1.9-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-2.2l-.4-1.5a7.8 7.8 0 0 1-1.7 0l-.8 1.3-1.9-1.1.5-1.4a7.8 7.8 0 0 1-.9-1.5l-1.5-.2v-2.2l1.5-.4a7.8 7.8 0 0 1 0-1.7l-1.3-.8 1.1-1.9 1.4.5a7.8 7.8 0 0 1 1.5-.9l.2-1.5h2.2l.4 1.5a7.8 7.8 0 0 1 1.7 0l.8-1.3 1.9 1.1-.5 1.4a7.8 7.8 0 0 1 .9 1.5l1.5.2v2.2l-1.5.4a7.8 7.8 0 0 1 0 1.7Z"/></svg></button>
+      <button class="menu-trigger" id="menuTrigger" type="button" aria-label="Ouvrir le menu principal" aria-controls="appDrawer" aria-expanded="false" title="Menu principal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
       <div class="brand-lockup" role="img" aria-label="Logo TCF PRO : toque universitaire et livre ouvert en bleu et argent">
         <svg class="brand-logo" viewBox="0 0 380 132" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs><linearGradient id="brandGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b8"/><stop offset=".48" stop-color="#e5bd68"/><stop offset="1" stop-color="#a97827"/></linearGradient></defs>
@@ -52,13 +52,24 @@
       <nav class="drawer-nav" aria-label="Navigation principale">
         <a href="#top" data-menu-target="top"><span>⌂</span> Accueil</a>
         <a href="#modulesTitle" data-menu-target="modulesTitle"><span>▦</span> Mes modules</a>
+        <div class="drawer-subnav" aria-label="Compétences dans Mes modules">
+          <a href="#moduleCardCO" data-menu-target="moduleCardCO">Compréhension orale</a>
+          <a href="#moduleCardCE" data-menu-target="moduleCardCE">Compréhension écrite</a>
+          <a href="#moduleCardGRAM" data-menu-target="moduleCardGRAM">Grammaire et vocabulaire</a>
+          <a href="#moduleCardEE" data-menu-target="moduleCardEE">Expression écrite</a>
+          <a href="#moduleCardEO" data-menu-target="moduleCardEO">Expression orale</a>
+        </div>
         <a href="#exercisePanel" data-menu-target="exercisePanel"><span>▤</span> Entraînement</a>
         <a href="#historyButton" data-menu-target="historyButton"><span>▥</span> Ma progression</a>
+        <a href="#subscriptionOverlay" data-menu-target="subscriptionOverlay"><span>♛</span> Premium</a>
+        <a href="#drawerSettings" data-menu-target="drawerSettings"><span>⚙</span> Paramètres</a>
         <a href="#feedbackTitle" data-menu-target="feedbackTitle"><span>✉</span> Avis et suggestions</a>
         <a href="#contactTitle" data-menu-target="contactTitle"><span>✆</span> Assistance et contact</a>
+        <a href="#aboutInfo" data-menu-target="aboutInfo"><span>ⓘ</span> À propos</a>
       </nav>
       <div class="drawer-divider"></div>
-      <p class="drawer-section-label">PARAMÈTRES</p>
+      <section id="drawerSettings" class="drawer-settings-content" aria-label="Contenu des paramètres">
+      <p class="drawer-section-label"><span aria-hidden="true">⚙</span> PARAMÈTRES</p>
       <button class="drawer-theme" id="themeToggle" type="button"><span id="themeIcon" aria-hidden="true"><svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></svg><svg class="icon-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.500 10.500Z" fill="currentColor"/><path d="M17 3l.9 2.1L20 6l-2.1.9L17 9l-.9-2.1L14 6l2.1-.9Z" fill="currentColor"/></svg></span><span id="themeLabel">Passer en mode jour</span></button>
       <div class="drawer-setting" role="group" aria-labelledby="textSizeLabel">
         <span id="textSizeLabel">Taille du texte (exercices)</span>
