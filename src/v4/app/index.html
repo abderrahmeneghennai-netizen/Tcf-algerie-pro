@@ -378,21 +378,25 @@
       <div class="subscription-dialog">
         <button class="subscription-close" id="subscriptionClose" type="button" aria-label="Fermer">×</button>
         <p class="eyebrow">ACCÈS PREMIUM</p>
-        <h2 id="subscriptionTitle">Débloquez le niveau A2</h2>
-        <p class="subscription-intro">Poursuivez votre préparation avec un abonnement TCF Pro.</p>
+        <h2 id="subscriptionTitle">Débloquez votre examen</h2>
+        <p class="subscription-exam" id="subscriptionExamName">TCF Canada</p>
+        <p class="subscription-intro">Choisissez votre durée d’accès pour continuer votre préparation.</p>
         <div class="subscription-plans">
-          <article class="subscription-plan">
+          <button class="subscription-plan" type="button" data-subscription-plan="1">
             <span class="subscription-duration">1 mois</span>
-            <strong>700 DA</strong>
-            <small>Accès pendant un mois</small>
-          </article>
-          <article class="subscription-plan subscription-plan-featured">
+            <strong>1 200 DA</strong>
+            <small>Accès pendant 30 jours</small>
+          </button>
+          <button class="subscription-plan subscription-plan-featured" type="button" data-subscription-plan="3">
+            <span class="subscription-recommendation">MEILLEURE OFFRE</span>
             <span class="subscription-duration">3 mois</span>
-            <strong>1 800 DA</strong>
-            <small>Accès pendant trois mois</small>
-          </article>
+            <strong>3 000 DA</strong>
+            <small>Accès pendant 90 jours</small>
+            <span class="subscription-saving">Économisez 600 DA</span>
+          </button>
         </div>
-        <p class="subscription-note">Le paiement en ligne n’est pas encore activé. Aucun paiement ne sera effectué depuis cette fenêtre.</p>
+        <button class="subscription-continue" id="subscriptionContinue" type="button" disabled>Continuer</button>
+        <p class="subscription-note">Chaque abonnement débloque uniquement l’examen affiché. Le paiement en ligne n’est pas encore connecté : aucun paiement ni activation ne sera effectué ici.</p>
         <p class="subscription-status" id="subscriptionStatus" aria-live="polite"></p>
       </div>
     </section>
