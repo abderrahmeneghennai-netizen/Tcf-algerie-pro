@@ -1158,3 +1158,22 @@ body.theme-day .subscription-exam,body.theme-day .subscription-saving{color:#805
 body.theme-day .subscription-plan.is-selected{border-color:#a97827;box-shadow:0 0 0 3px rgba(169,120,39,.14)}
 body.theme-day .subscription-continue{background:#c99a3e;color:#081426}
 @media(max-width:380px){.subscription-dialog{max-height:calc(100vh - 24px);overflow-y:auto}.subscription-recommendation{font-size:8px}}
+
+
+/* Paiement BaridiMob — envoi du justificatif photo */
+.payment-proof{margin-top:16px;padding:15px;border:1px solid rgba(229,189,104,.55);border-radius:15px;background:rgba(7,20,38,.58);text-align:left}
+.payment-proof[hidden]{display:none!important}
+.payment-proof-title{margin:0 0 6px;color:#e5bd68;font-size:16px;font-weight:850}
+.payment-proof-copy{margin:0 0 12px;color:#c5d0df;font-size:13px;line-height:1.5}
+.payment-photo-picker{display:flex;min-height:104px;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px;border:1px dashed #e5bd68;border-radius:12px;background:#102744;color:#fff;text-align:center;cursor:pointer}
+.payment-photo-picker span{font-size:25px;color:#e5bd68}
+.payment-photo-picker small{color:#b8c7d9;font-size:11px}
+.payment-proof-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.payment-photo-name{margin:9px 0 0;color:#e5bd68;font-size:12px;overflow-wrap:anywhere}
+.payment-share{margin-top:12px}
+.payment-proof-help{margin:10px 0 0;color:#aab8ca;font-size:11px;line-height:1.5}
+body.theme-day .payment-proof{background:#f7f9fc;border-color:#c69b43}
+body.theme-day .payment-proof-copy,body.theme-day .payment-proof-help{color:#526176}
+body.theme-day .payment-photo-picker{background:#fff;color:#172238;border-color:#b8872d}
+body.theme-day .payment-photo-picker small{color:#526176}
+body.theme-day .payment-photo-name{color:#805400}
