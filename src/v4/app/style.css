@@ -1126,10 +1126,20 @@ body.theme-day .drawer-reminder-status{color:#526176}
 
 
 /* Bouton Paramètres : accès direct, icône engrenage bleu nuit et doré */
-.settings-trigger{display:grid;place-items:center;width:46px;height:46px;border:1px solid #9b793e;border-radius:14px;background:linear-gradient(145deg,#1b3556,#0d1d33);box-shadow:0 0 0 1px rgba(229,189,104,.12),0 5px 14px rgba(0,0,0,.22)}
-.settings-trigger span{display:none!important}
-.settings-trigger svg{display:block;width:25px;height:25px;fill:none;stroke:#e5bd68;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s ease}
-.settings-trigger:active svg{transform:rotate(35deg)}
-.settings-trigger:focus-visible{outline:2px solid #e5bd68;outline-offset:3px}
-body.theme-day .settings-trigger{background:linear-gradient(145deg,#fff,#edf2f8);border-color:#c69b43}
-@media(prefers-reduced-motion:reduce){.settings-trigger svg{transition:none}}
+.menu-trigger{display:grid;place-items:center;flex:none;width:46px;height:46px;border:1px solid #9b793e;border-radius:14px;background:linear-gradient(145deg,#1b3556,#0d1d33);box-shadow:0 0 0 1px rgba(229,189,104,.12),0 5px 14px rgba(0,0,0,.22);cursor:pointer}
+.menu-trigger svg{display:block;width:25px;height:25px;fill:none;stroke:#e5bd68;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.menu-trigger:focus-visible{outline:2px solid #e5bd68;outline-offset:3px}
+body.theme-day .menu-trigger{background:linear-gradient(145deg,#fff,#edf2f8);border-color:#c69b43}
+.drawer-nav a{color:#e5bd68!important}
+.drawer-nav a span{color:#e5bd68!important}
+.drawer-nav a:active,.drawer-nav a:hover{background:rgba(229,189,104,.13)!important;color:#fff1b8!important}
+.drawer-subnav{display:grid;gap:3px;margin:-4px 0 5px 28px;padding-left:12px;border-left:1px solid rgba(229,189,104,.5)}
+.drawer-subnav a{min-height:36px;padding:7px 9px;color:#f0d99f!important;font-size:13px;font-weight:600}
+.drawer-subnav a::before{content:"›";color:#e5bd68;margin-right:4px}
+.drawer-settings-content{scroll-margin-top:14px;border-top:1px solid rgba(229,189,104,.35);padding-top:12px}
+.drawer-settings-content .drawer-section-label{display:flex;align-items:center;gap:8px;color:#e5bd68}
+.drawer-info summary{color:#e5bd68}
+body.theme-day .drawer-nav a{color:#8a641c!important}
+body.theme-day .drawer-subnav a{color:#8a641c!important}
+body.theme-day .drawer-info summary{color:#8a641c}
+@media(prefers-reduced-motion:reduce){.menu-trigger svg{transition:none}}
