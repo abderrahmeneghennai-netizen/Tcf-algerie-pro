@@ -1078,3 +1078,18 @@ body.theme-day .subscription-note{color:#394b63}
   .subscription-plan{min-height:104px;padding:12px}
   .subscription-plan strong{font-size:23px}
 }
+
+/* Assistance et contact */
+.contact-section{margin:16px 0;padding:18px;background:#11233d;border:1px solid #263b57;border-radius:16px;text-align:center}
+.contact-section h2{margin:0;color:#e5bd68;font-size:16px}
+.contact-section p{margin:8px 0 14px;color:#aab8ca;font-size:13px;line-height:1.55}
+.contact-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:420px;margin:0 auto}
+.contact-button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px;border:1px solid #e5bd68;border-radius:10px;color:#f4f6fb;font-weight:700;font-size:14px;text-decoration:none}
+.contact-button span{color:#e5bd68;font-size:19px}
+.contact-button:active{background:#172d49}
+.contact-section small{display:block;margin-top:12px;color:#8192a9;font-size:11px;overflow-wrap:anywhere}
+body.theme-day .contact-section{background:#fff;border-color:#d7deea}
+body.theme-day .contact-section h2,body.theme-day .contact-button span{color:#8a641c}
+body.theme-day .contact-section p,body.theme-day .contact-section small{color:#526176}
+body.theme-day .contact-button{color:#172238;border-color:#c69b43}
+body.theme-day .contact-button:active{background:#fff8e8}
