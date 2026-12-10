@@ -1,0 +1,5 @@
+# TCF Pro - site vitrine
+User-agent: *
+Allow: /
+
+Sitemap: https://abderrahmeneghennai-netizen.github.io/Tcf-algerie-pro/sitemap.xml
