@@ -1,5 +1,5 @@
 import './style.css';
-import { initSettings, getSpeechRate } from './settings.js';
+import { initSettings, getSpeechRate, isWelcomeSoundEnabled } from './settings.js';
 import { initReminder } from './reminder.js';
 import schemaSql from '../../../database/schema-v4.sql?raw';
 import { Capacitor } from '@capacitor/core';
@@ -332,6 +332,25 @@ async function getFrenchTtsLanguage() {
     });
   }
   return frenchTtsLanguagePromise;
+}
+
+let welcomeMessagePlayed = false;
+
+async function playWelcomeMessage() {
+  if (welcomeMessagePlayed || !isWelcomeSoundEnabled() || !Capacitor?.isNativePlatform?.()) return;
+  welcomeMessagePlayed = true;
+  try {
+    const language = await getFrenchTtsLanguage();
+    await TextToSpeech.speak({
+      text: 'Bienvenue sur TCF Pro !',
+      lang: language,
+      rate: 0.92,
+      pitch: 1.08,
+      volume: 1
+    });
+  } catch (error) {
+    console.warn('[TCF V4.0] Message de bienvenue indisponible', error);
+  }
 }
 
 async function stopAudio() {
@@ -1870,6 +1889,7 @@ async function start() {
     status('success', 'Exercices disponibles',
       'Parcours progressif A1–C2, favoris, répétition espacée et ateliers EE/EO prêts hors ligne.',
       count + ' tables vérifiées · ' + batch.length + ' question(s) chargée(s).');
+    window.setTimeout(() => { playWelcomeMessage(); }, 450);
   } catch (error) {
     console.error('[TCF V4.0] Initialisation impossible', error);
     status('error', 'Initialisation à vérifier',
