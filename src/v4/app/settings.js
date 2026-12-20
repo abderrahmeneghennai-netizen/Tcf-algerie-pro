@@ -51,6 +51,11 @@ async function shareApp(status) {
   }
 }
 
+export function isWelcomeSoundEnabled() {
+  const value = readPreference('tcf-v4-welcome-sound');
+  return value === null ? true : value === 'enabled';
+}
+
 export function initSettings() {
   initChoice('data-text-size', 'tcf-v4-text-size', TEXT_SIZES, (size) => {
     document.body.dataset.textSize = size;
@@ -58,6 +63,21 @@ export function initSettings() {
   initChoice('data-audio-rate', 'tcf-v4-audio-rate', Object.keys(AUDIO_RATES), (rate) => {
     speechRate = AUDIO_RATES[rate];
   });
+  const welcomeToggle = document.querySelector('#welcomeSoundToggle');
+  const updateWelcomeToggle = (enabled) => {
+    if (!welcomeToggle) return;
+    welcomeToggle.setAttribute('aria-pressed', String(enabled));
+    welcomeToggle.textContent = enabled
+      ? 'Accueil sonore : activé'
+      : 'Accueil sonore : désactivé';
+  };
+  updateWelcomeToggle(isWelcomeSoundEnabled());
+  welcomeToggle?.addEventListener('click', () => {
+    const enabled = !isWelcomeSoundEnabled();
+    savePreference('tcf-v4-welcome-sound', enabled ? 'enabled' : 'disabled');
+    updateWelcomeToggle(enabled);
+  });
+
   const share = document.querySelector('#shareAppButton');
   const status = document.querySelector('#shareAppStatus');
   share?.addEventListener('click', () => shareApp(status));
