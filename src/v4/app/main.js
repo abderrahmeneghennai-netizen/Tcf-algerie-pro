@@ -340,10 +340,11 @@ async function playWelcomeMessage() {
   if (welcomeMessagePlayed || !isWelcomeSoundEnabled() || !Capacitor?.isNativePlatform?.()) return;
   welcomeMessagePlayed = true;
   try {
-    const language = await getFrenchTtsLanguage();
+    // Ne pas attendre les vérifications de langue : elles retardent le tout premier son.
+    // Le moteur Android reçoit immédiatement la demande avec la langue française standard.
     await TextToSpeech.speak({
       text: 'Bienvenue sur TCF Pro !',
-      lang: language,
+      lang: 'fr-FR',
       rate: 0.92,
       pitch: 1.08,
       volume: 1
