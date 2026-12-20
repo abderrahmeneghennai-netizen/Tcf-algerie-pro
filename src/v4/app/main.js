@@ -1889,7 +1889,6 @@ async function start() {
     status('success', 'Exercices disponibles',
       'Parcours progressif A1–C2, favoris, répétition espacée et ateliers EE/EO prêts hors ligne.',
       count + ' tables vérifiées · ' + batch.length + ' question(s) chargée(s).');
-    window.setTimeout(() => { playWelcomeMessage(); }, 450);
   } catch (error) {
     console.error('[TCF V4.0] Initialisation impossible', error);
     status('error', 'Initialisation à vérifier',
@@ -1983,4 +1982,6 @@ function initAppDrawer() {
 initAppDrawer();
 initSettings();
 initReminder();
+// Lancer le message dès l'initialisation, pendant l'écran de démarrage.
+void playWelcomeMessage();
 start();
