@@ -3,11 +3,6 @@ name: Build TCF Algerie Pro Android
 
 on:
   workflow_dispatch:
-    inputs:
-      publier_sans_cle:
-        description: "Publier même sans la clé fixe (les utilisateurs devront peut-être réinstaller)"
-        type: boolean
-        default: false
   push:
 
 jobs:
@@ -191,7 +186,7 @@ jobs:
     # Ne s'exécute que sur la branche v4-development, après une compilation réussie
     # lancée à la main : un simple envoi ne remplace jamais l'APK public.
     needs: build
-    if: github.ref == 'refs/heads/v4-development' && github.event_name == 'workflow_dispatch' && (needs.build.outputs.signe == 'true' || inputs.publier_sans_cle == true)
+    if: github.ref == 'refs/heads/v4-development' && github.event_name == 'workflow_dispatch' && needs.build.outputs.signe == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -226,7 +221,7 @@ jobs:
           SIGNE: ${{ needs.build.outputs.signe }}
         run: |
           set -euo pipefail
-          if [ "$SIGNE" = "true" ]; then SIGNATURE="signée avec la clé fixe TCF PRO"; else SIGNATURE="signée avec une clé de test temporaire"; fi
+          SIGNATURE="signée avec la clé fixe TCF PRO"
           SHA256=$(cut -d' ' -f1 TCF-Pro.apk.sha256)
           SHORT=$(echo "${GITHUB_SHA}" | cut -c1-7)
           cat > notes.md <<NOTES
