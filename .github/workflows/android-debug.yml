@@ -240,12 +240,12 @@ jobs:
       - name: Télécharger l'APK compilé
         uses: actions/download-artifact@v4
         with:
-          name: TCF-Algerie-Pro-APK
+          name: TCF-Pro-APK-Release-CANDIDATE
 
       - name: Contrôler l'APK
         run: |
           set -euo pipefail
-          cp app-debug.apk TCF-Pro.apk
+          cp TCF-Pro-release.apk TCF-Pro.apk
           unzip -tq TCF-Pro.apk
           unzip -l TCF-Pro.apk | grep -q "AndroidManifest.xml"
           unzip -l TCF-Pro.apk | grep -q "assets/public/index.html"
