@@ -181,6 +181,51 @@ jobs:
           name: TCF-Algerie-Pro-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
 
+      # APK Release séparée : candidate de validation, jamais publiée automatiquement.
+      - name: Construire APK Release
+        run: |
+          cd android
+          ./gradlew assembleRelease
+
+      - name: Signer et vérifier APK Release
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          CERT_ATTENDU: 5008b809ac14f6879ba6ba37b13173d7d06b253258922c2aeac37936c646813e
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Secrets de signature absents : APK Release non générée."
+            exit 1
+          fi
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          ZIPALIGN=$(ls "$ANDROID_HOME"/build-tools/*/zipalign | sort -V | tail -1)
+          KS="$RUNNER_TEMP/tcfpro-release.p12"
+          UNSIGNED=android/app/build/outputs/apk/release/app-release-unsigned.apk
+          ALIGNED=android/app/build/outputs/apk/release/app-release-aligned.apk
+          FINAL=android/app/build/outputs/apk/release/TCF-Pro-release.apk
+          trap 'rm -f "$KS"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$KS"
+          "$ZIPALIGN" -p -f 4 "$UNSIGNED" "$ALIGNED"
+          "$APKSIGNER" sign --ks "$KS" --ks-key-alias tcfpro --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out "$FINAL" "$ALIGNED"
+          "$APKSIGNER" verify --verbose "$FINAL"
+          CERT=$("$APKSIGNER" verify --print-certs "$FINAL" | grep -m1 "certificate SHA-256 digest" | awk '{print $NF}')
+          if [ "$CERT" != "$CERT_ATTENDU" ]; then
+            echo "::error::Certificat Release inattendu : $CERT"
+            exit 1
+          fi
+          unzip -tq "$FINAL"
+          test "$(stat -c %s "$FINAL")" -gt 1000000
+          sha256sum "$FINAL" | tee "$FINAL.sha256"
+
+      - name: Archiver APK Release candidate
+        uses: actions/upload-artifact@v4
+        with:
+          name: TCF-Pro-APK-Release-CANDIDATE
+          path: |
+            android/app/build/outputs/apk/release/TCF-Pro-release.apk
+            android/app/build/outputs/apk/release/TCF-Pro-release.apk.sha256
+
   publier-apk:
     # Publie l'APK compilé dans une Release GitHub au lien direct stable (utilisé par le site vitrine).
     # Ne s'exécute que sur la branche v4-development, après une compilation réussie
