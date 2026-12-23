@@ -239,3 +239,4 @@ jobs:
             --target "${GITHUB_SHA}" \
             --title "TCF PRO V4.0 — APK Android" \
             --notes-file notes.md
+# Compilation de validation déclenchée par un push sur v4-development.
