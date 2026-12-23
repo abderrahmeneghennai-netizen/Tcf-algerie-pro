@@ -1,6 +1,8 @@
 import './style.css';
 import { initSettings, getSpeechRate, isWelcomeSoundEnabled } from './settings.js';
 import { initReminder } from './reminder.js';
+import { PremiumLicense } from '../services/PremiumLicense.js';
+import { LICENSE_PUBLIC_KEY } from '../data/license-public-key.js';
 import schemaSql from '../../../database/schema-v4.sql?raw';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -161,6 +163,18 @@ let oralStopRequested = false;
 let recordedAudioUrl = null;
 let recordedAudioBlob = null;
 let cachedLevelProgress = [];
+const premiumLicense = new PremiumLicense({ storage: window.localStorage, publicKeyJwk: LICENSE_PUBLIC_KEY });
+let premiumExams = new Map();
+const hasPremium = () => premiumExams.has(activeExamProfile);
+
+async function refreshPremium() {
+  try {
+    premiumExams = await premiumLicense.activeExams();
+  } catch (error) {
+    console.error('[TCF V4.0] Licence illisible', error);
+    premiumExams = new Map();
+  }
+}
 let reviewMode = false;
 let editorialFilterOnly = false;
 
@@ -238,6 +252,10 @@ function updateExamProfile(profileCode) {
     card.classList.toggle('selected-profile', selected);
     card.setAttribute('aria-pressed', String(selected));
   });
+  if (moduleId) {
+    if (activeLevel !== 'A1' && !hasPremium()) chooseLevel('A1').catch(handleModuleError);
+    else updateTrainingControls();
+  }
 }
 
 async function shareFeedback() {
@@ -1461,6 +1479,12 @@ function closeOralModule() {
 }
 
 async function loadBatch() {
+  await refreshPremium();
+  if (activeLevel !== 'A1' && !hasPremium()) {
+    activeLevel = 'A1';
+    reviewMode = false;
+    updateTrainingControls();
+  }
   if (reviewMode) {
     batch = await progress.listDueReviewExercises({
       moduleId,
@@ -1477,7 +1501,7 @@ async function loadBatch() {
       moduleId,
       level: activeLevel,
       limit: 5,
-      premiumAccess: false,
+      premiumAccess: hasPremium(),
       wrapAtEnd: false,
       excludeBulkPacks: editorialFilterOnly
     });
@@ -1487,7 +1511,7 @@ async function loadBatch() {
     const available = await exercises.getAvailableCount({
       moduleId,
       level: activeLevel,
-      premiumAccess: false,
+      premiumAccess: hasPremium(),
       excludeBulkPacks: editorialFilterOnly
     });
     el.questionCard.hidden = true;
@@ -1535,7 +1559,7 @@ function updateTrainingControls() {
   el.levelButtons.forEach((button) => {
     const lvl = button.dataset.level;
     const info = progressMap.get(lvl);
-    const unlocked = lvl === 'A1';
+    const unlocked = lvl === 'A1' || (hasPremium() && info?.unlocked !== false);
     button.classList.toggle('selected', lvl === activeLevel);
     button.classList.toggle('is-locked', !unlocked);
     button.setAttribute('aria-disabled', String(!unlocked));
@@ -1599,6 +1623,13 @@ function openSubscriptionModal() {
     button.setAttribute('aria-pressed', 'false');
   });
   if (continueButton) continueButton.disabled = true;
+  const deviceId = document.querySelector('#premiumDeviceId');
+  if (deviceId) deviceId.textContent = premiumLicense.deviceId();
+  const codeStatus = document.querySelector('#premiumCodeStatus');
+  if (codeStatus) {
+    const end = premiumExams.get(activeExamProfile);
+    codeStatus.textContent = end ? 'Premium actif jusqu’au ' + new Date(end).toLocaleDateString('fr-FR') + '.' : '';
+  }
   el.subscriptionModal.hidden = false;
   el.subscriptionModal.setAttribute('aria-hidden', 'false');
   if (el.subscriptionClose) el.subscriptionClose.focus();
@@ -1611,7 +1642,8 @@ function closeSubscriptionModal() {
 }
 
 async function chooseLevel(level) {
-  if (level !== 'A1') {
+  await refreshPremium();
+  if (level !== 'A1' && !hasPremium()) {
     openSubscriptionModal();
     return;
   }
@@ -1701,6 +1733,7 @@ async function start() {
     }
 
     cachedLevelProgress = await progress.getLevelProgress();
+    await refreshPremium();
     moduleId = moduleIds.GRAM;
     activeModule = 'GRAM';
     activeLevel = 'A1';
@@ -1784,6 +1817,20 @@ async function start() {
     el.levelButtons.forEach((button) => {
       button.addEventListener('click', () => chooseLevel(button.dataset.level).catch(handleModuleError));
     });
+    document.querySelector('#premiumActivateButton')?.addEventListener('click', async () => {
+      const input = document.querySelector('#premiumCodeInput');
+      const output = document.querySelector('#premiumCodeStatus');
+      try {
+        const result = await premiumLicense.activate(input.value);
+        await refreshPremium();
+        updateTrainingControls();
+        input.value = '';
+        output.textContent = 'Premium activé pour ' + EXAM_PROFILES[result.exam].name +
+          ' jusqu’au ' + new Date(result.expiresAt).toLocaleDateString('fr-FR') + '.';
+      } catch (error) {
+        output.textContent = error.message;
+      }
+    });
     if (el.subscriptionClose) el.subscriptionClose.addEventListener('click', closeSubscriptionModal);
     document.querySelectorAll('[data-subscription-plan]').forEach((button) => {
       button.addEventListener('click', () => {
@@ -1844,7 +1891,7 @@ async function start() {
         const duration = selectedPlan.dataset.subscriptionPlan === '1' ? '1 mois - 1 200 DA' : '3 mois - 3 000 DA';
         const shareData = {
           title: 'Justificatif de paiement TCF Pro',
-          text: 'Justificatif BaridiMob — ' + profile.name + ' — ' + duration + '. Merci de vérifier le paiement.'
+          text: 'Justificatif BaridiMob — ' + profile.name + ' — ' + duration + '. Identifiant : ' + premiumLicense.deviceId() + '. Merci de vérifier le paiement.'
         };
         try {
           if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) {

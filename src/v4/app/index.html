@@ -410,6 +410,13 @@
           <button class="subscription-continue payment-share" id="paymentShareButton" type="button" disabled>Envoyer mon justificatif</button>
           <p class="payment-proof-help">Le bouton ouvre le menu de partage Android. Choisissez WhatsApp pour nous transmettre la photo. Activation après vérification.</p>
         </section>
+        <section class="payment-proof" aria-label="Activation par code">
+          <p class="payment-proof-title">J’ai un code d’activation</p>
+          <p class="payment-proof-copy">Identifiant de ce téléphone : <strong id="premiumDeviceId" style="user-select:all"></strong></p>
+          <textarea id="premiumCodeInput" class="feedback-message" rows="4" placeholder="Collez votre code ici" autocomplete="off" spellcheck="false"></textarea>
+          <button class="subscription-continue" id="premiumActivateButton" type="button">Activer</button>
+          <p class="subscription-status" id="premiumCodeStatus" aria-live="polite"></p>
+        </section>
         <p class="subscription-note">Chaque abonnement débloque uniquement l’examen affiché. Le paiement BaridiMob est soumis à vérification : aucun abonnement n’est activé avant confirmation.</p>
         <p class="subscription-status" id="subscriptionStatus" aria-live="polite"></p>
       </div>

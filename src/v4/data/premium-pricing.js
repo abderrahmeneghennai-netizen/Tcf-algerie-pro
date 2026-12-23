@@ -11,8 +11,8 @@ export const PREMIUM_EXAMENS = Object.freeze([
 ]);
 
 export const PREMIUM_DURATIONS = Object.freeze([
-  { id: "1_MONTH", months: 1, days: 30, priceDA: 700, label: "1 mois" },
-  { id: "3_MONTHS", months: 3, days: 90, priceDA: 1800, label: "3 mois" }
+  { id: "1_MONTH", months: 1, days: 30, priceDA: 1200, label: "1 mois" },
+  { id: "3_MONTHS", months: 3, days: 90, priceDA: 3000, label: "3 mois" }
 ]);
 
 /**
