@@ -1,6 +1,7 @@
 import './style.css';
 import { initSettings, getSpeechRate, isWelcomeSoundEnabled } from './settings.js';
 import { initReminder } from './reminder.js';
+import { initMockExam } from './exam.js';
 import { PremiumLicense } from '../services/PremiumLicense.js';
 import { LICENSE_PUBLIC_KEY } from '../data/license-public-key.js';
 import schemaSql from '../../../database/schema-v4.sql?raw';
@@ -1734,6 +1735,16 @@ async function start() {
 
     cachedLevelProgress = await progress.getLevelProgress();
     await refreshPremium();
+    initMockExam({
+      database: sqliteDatabase,
+      content,
+      speak: async (text) => {
+        await stopAudio();
+        const lang = await getFrenchTtsLanguage();
+        await TextToSpeech.speak({ text, lang, rate: 1, pitch: 1, volume: 1 });
+      },
+      stopSpeaking: () => { TextToSpeech.stop().catch(() => {}); }
+    });
     moduleId = moduleIds.GRAM;
     activeModule = 'GRAM';
     activeLevel = 'A1';

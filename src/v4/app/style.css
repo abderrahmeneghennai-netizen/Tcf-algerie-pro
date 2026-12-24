@@ -1214,3 +1214,9 @@ body.theme-day .subscription-plan.is-selected{
 @supports (height: 100dvh){
   .subscription-dialog{max-height:calc(100dvh - 24px)}
 }
+
+/* Examen blanc */
+.exam-screen { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; padding: 24px 18px 48px; background: #081426; color: #f7f8fb; }
+.exam-screen button { display: block; width: 100%; margin: 10px 0; }
+.exam-screen .answer-button.is-chosen { outline: 3px solid #e5bd68; }
+.exam-clock { display: block; position: sticky; top: 0; padding: 8px; text-align: center; font-size: 26px; background: #081426; color: #e5bd68; }
