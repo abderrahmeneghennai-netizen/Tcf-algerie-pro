@@ -80,6 +80,21 @@ jobs:
           tree.write(path, encoding="utf-8", xml_declaration=True)
           PY
 
+      - name: Définir le numéro de version Android
+        run: |
+          python3 - <<'PY'
+          import re
+          path = "android/app/build.gradle"
+          text = open(path, encoding="utf-8").read()
+          text, count = re.subn(r'versionCode\\s+\\d+', 'versionCode 5', text, count=1)
+          if count != 1:
+              raise SystemExit("versionCode Android introuvable")
+          text, count = re.subn(r'versionName\\s+"[^"]+"', 'versionName "4.0.1"', text, count=1)
+          if count != 1:
+              raise SystemExit("versionName Android introuvable")
+          open(path, "w", encoding="utf-8").write(text)
+          PY
+
       - name: Synchroniser Android
         run: npx cap sync android
 
@@ -259,6 +274,13 @@ jobs:
             echo "aapt introuvable : contrôle du nom de paquet ignoré."
           fi
           sha256sum TCF-Pro.apk | tee TCF-Pro.apk.sha256
+          cat > version.json <<'VERSION'
+          {
+            "versionCode": 5,
+            "versionName": "4.0.1",
+            "apkUrl": "https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/TCF-Pro.apk"
+          }
+          VERSION
 
       - name: Publier la Release apk-v4-latest
         env:
@@ -279,7 +301,7 @@ jobs:
           Lien direct : https://github.com/${GITHUB_REPOSITORY}/releases/download/apk-v4-latest/TCF-Pro.apk
           NOTES
           gh release delete apk-v4-latest --cleanup-tag --yes --repo "${GITHUB_REPOSITORY}" || true
-          gh release create apk-v4-latest TCF-Pro.apk TCF-Pro.apk.sha256 \
+          gh release create apk-v4-latest TCF-Pro.apk TCF-Pro.apk.sha256 version.json \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
             --title "TCF PRO V4.0 — APK Android" \
