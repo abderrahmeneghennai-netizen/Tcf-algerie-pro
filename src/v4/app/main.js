@@ -4,6 +4,7 @@ import { initReminder } from './reminder.js';
 import schemaSql from '../../../database/schema-v4.sql?raw';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 import { sqliteDatabase } from '../database/SQLiteDatabase.js';
 import { ExerciseService } from '../services/ExerciseService.js';
 import { ProgressService } from '../services/ProgressService.js';
@@ -1849,14 +1850,35 @@ async function start() {
           'Paiement CCP : 0008652836 — Clé : 62',
           'Je joins la photo du reçu à ce message.'
         ].join('\n');
-        const whatsappUrl = 'https://wa.me/213664871264?text=' + encodeURIComponent(message);
         try {
-          window.location.href = whatsappUrl;
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          let binary = '';
+          for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+            binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+          }
+          const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+          const saved = await Filesystem.writeFile({
+            path: 'tcf-pro-recu-' + Date.now() + '.' + extension,
+            data: btoa(binary),
+            directory: Directory.Cache,
+            recursive: true
+          });
+          await Share.share({
+            title: 'Reçu de paiement TCF Pro',
+            text: message,
+            files: [saved.uri],
+            dialogTitle: 'Envoyer le reçu de paiement'
+          });
           if (el.subscriptionStatus) {
-            el.subscriptionStatus.textContent = 'WhatsApp va s’ouvrir. Joignez la photo « ' + file.name + ' » dans la conversation, puis envoyez le message. Votre Premium sera activé après vérification.';
+            el.subscriptionStatus.textContent = 'Choisissez WhatsApp dans le menu de partage pour envoyer ensemble le message et la photo du reçu. Premium sera activé après vérification.';
           }
         } catch (error) {
-          if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'WhatsApp ne s’est pas ouvert. Vérifiez que WhatsApp est installé, puis réessayez.';
+          if (el.subscriptionStatus) {
+            el.subscriptionStatus.textContent = error?.name === 'AbortError'
+              ? 'Partage annulé. Votre photo reste sélectionnée ; vous pouvez réessayer.'
+              : 'Le partage de la photo a échoué. Réessayez ou envoyez le reçu manuellement dans WhatsApp.';
+          }
+          console.warn('[TCF Pro] Partage du reçu impossible', error);
         }
       });
     }
