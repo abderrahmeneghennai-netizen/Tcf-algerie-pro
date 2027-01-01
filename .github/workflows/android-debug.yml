@@ -83,16 +83,25 @@ jobs:
       - name: Définir le numéro de version Android
         run: |
           python3 - <<'PY'
-          import re
           path = "android/app/build.gradle"
-          text = open(path, encoding="utf-8").read()
-          text, count = re.subn(r'versionCode\\s*=?\\s*\\d+', 'versionCode 5', text, count=1)
-          if count != 1:
+          lines = open(path, encoding="utf-8").read().splitlines()
+          found_code = False
+          found_name = False
+          for i, line in enumerate(lines):
+              stripped = line.strip()
+              if stripped.startswith("versionCode"):
+                  prefix = line[:line.index("versionCode") + len("versionCode")]
+                  lines[i] = prefix + " 5"
+                  found_code = True
+              elif stripped.startswith("versionName"):
+                  prefix = line[:line.index("versionName") + len("versionName")]
+                  lines[i] = prefix + ' "4.0.1"'
+                  found_name = True
+          if not found_code:
               raise SystemExit("versionCode Android introuvable")
-          text, count = re.subn(r'versionName\\s*=?\\s*["\\'][^"\\']+["\\']', 'versionName "4.0.1"', text, count=1)
-          if count != 1:
+          if not found_name:
               raise SystemExit("versionName Android introuvable")
-          open(path, "w", encoding="utf-8").write(text)
+          open(path, "w", encoding="utf-8").write("\\n".join(lines) + "\\n")
           PY
 
       - name: Synchroniser Android
