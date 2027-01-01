@@ -285,8 +285,8 @@ jobs:
           sha256sum TCF-Pro.apk | tee TCF-Pro.apk.sha256
           cat > version.json <<'VERSION'
           {
-            "versionCode": 5,
-            "versionName": "4.0.1",
+            "versionCode": 6,
+            "versionName": "4.0.2",
             "apkUrl": "https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/TCF-Pro.apk"
           }
           VERSION
