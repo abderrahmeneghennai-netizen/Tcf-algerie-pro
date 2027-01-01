@@ -86,10 +86,10 @@ jobs:
           import re
           path = "android/app/build.gradle"
           text = open(path, encoding="utf-8").read()
-          text, count = re.subn(r'versionCode\\s+\\d+', 'versionCode 5', text, count=1)
+          text, count = re.subn(r'versionCode\s+\d+', 'versionCode 5', text, count=1)
           if count != 1:
               raise SystemExit("versionCode Android introuvable")
-          text, count = re.subn(r'versionName\\s+"[^"]+"', 'versionName "4.0.1"', text, count=1)
+          text, count = re.subn(r'versionName\s+"[^"]+"', 'versionName "4.0.1"', text, count=1)
           if count != 1:
               raise SystemExit("versionName Android introuvable")
           open(path, "w", encoding="utf-8").write(text)
