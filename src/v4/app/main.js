@@ -1851,6 +1851,32 @@ async function start() {
         if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Effectuez votre virement BaridiMob, puis ajoutez une photo du reçu.';
       });
     }
+    const paymentWhatsappCopy = document.querySelector('#paymentWhatsappCopy');
+    if (paymentWhatsappCopy) {
+      paymentWhatsappCopy.addEventListener('click', async () => {
+        const number = '+213664871264';
+        const copyStatus = document.querySelector('#paymentWhatsappCopyStatus');
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(number);
+          } else {
+            const temporaryInput = document.createElement('textarea');
+            temporaryInput.value = number;
+            temporaryInput.setAttribute('readonly', '');
+            temporaryInput.style.position = 'fixed';
+            temporaryInput.style.opacity = '0';
+            document.body.appendChild(temporaryInput);
+            temporaryInput.select();
+            const copied = document.execCommand('copy');
+            temporaryInput.remove();
+            if (!copied) throw new Error('Copie indisponible');
+          }
+          if (copyStatus) copyStatus.textContent = 'Numéro copié.';
+        } catch (error) {
+          if (copyStatus) copyStatus.textContent = 'Copie impossible. Maintenez le numéro appuyé pour le sélectionner.';
+        }
+      });
+    }
     if (el.paymentProofPhoto) {
       el.paymentProofPhoto.addEventListener('change', () => {
         const file = el.paymentProofPhoto.files && el.paymentProofPhoto.files[0];
