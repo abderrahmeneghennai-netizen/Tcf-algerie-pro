@@ -1227,3 +1227,15 @@ body.theme-day .subscription-plan.is-selected{
 .app-update-later{margin-top:9px;border:1px solid rgba(229,189,104,.6);background:transparent;color:#e5bd68}
 body.theme-day .app-update-dialog{background:#fff;color:#172238}
 body.theme-day .app-update-dialog p:not(.app-update-eyebrow){color:#526176}
+
+
+/* Actions WhatsApp dans les informations de paiement */
+.payment-whatsapp-number{display:inline-block;margin-left:5px;color:#f3d285;font-weight:850;text-decoration:underline;text-underline-offset:3px}
+.payment-whatsapp-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.payment-whatsapp-open,.payment-whatsapp-copy{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;border:1px solid #e5bd68;border-radius:10px;background:#142945;color:#f7f9fc;font:inherit;font-size:13px;font-weight:750;text-decoration:none;cursor:pointer}
+.payment-whatsapp-open{background:#e5bd68;color:#081426}
+.payment-copy-status{display:block;min-height:16px;margin-top:5px;color:#e5bd68;font-size:11px}
+body.theme-day .payment-whatsapp-number{color:#805400}
+body.theme-day .payment-whatsapp-open{background:#c99a3e;color:#081426}
+body.theme-day .payment-whatsapp-copy{background:#fff;color:#172238}
+body.theme-day .payment-copy-status{color:#805400}
