@@ -6,6 +6,8 @@ import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
 import { Browser } from '@capacitor/browser';
+import { App } from '@capacitor/app';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { sqliteDatabase } from '../database/SQLiteDatabase.js';
 import { ExerciseService } from '../services/ExerciseService.js';
 import { ProgressService } from '../services/ProgressService.js';
@@ -165,6 +167,8 @@ let recordedAudioBlob = null;
 let cachedLevelProgress = [];
 let reviewMode = false;
 let editorialFilterOnly = false;
+let paymentPhotoFile = null;
+const PAYMENT_CAMERA_STATE_KEY = 'tcf-payment-camera-pending';
 
 function status(kind, heading, detail, diagnostic = '') {
   if (el.title) el.title.textContent = heading;
@@ -178,7 +182,7 @@ function normalize(value) {
   return String(value ?? '').trim().toLocaleLowerCase('fr');
 }
 
-const TCF_APP_VERSION_CODE = 5;
+const TCF_APP_VERSION_CODE = 6;
 const TCF_UPDATE_MANIFEST_URL = 'https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/version.json';
 const TCF_UPDATE_APK_URL = 'https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/TCF-Pro.apk';
 
@@ -1632,7 +1636,8 @@ function openSubscriptionModal() {
   if (examName) examName.textContent = profile.name;
   if (el.subscriptionStatus) el.subscriptionStatus.textContent = '';
   if (el.paymentProof) el.paymentProof.hidden = true;
-  if (el.paymentProofPhoto) el.paymentProofPhoto.value = '';
+  paymentPhotoFile = null;
+  if (el.paymentProofPhoto) el.paymentProofPhoto.disabled = false;
   if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Aucune photo sélectionnée.';
   if (el.paymentShareButton) el.paymentShareButton.disabled = true;
   document.querySelectorAll('[data-subscription-plan]').forEach((button) => {
@@ -1644,6 +1649,90 @@ function openSubscriptionModal() {
   el.subscriptionModal.setAttribute('aria-hidden', 'false');
   if (el.subscriptionClose) el.subscriptionClose.focus();
 }
+
+
+async function applyPaymentPhoto(photo) {
+  if (!photo) return;
+  try {
+    let base64 = '';
+    if (photo.path) {
+      const result = await Filesystem.readFile({ path: photo.path });
+      base64 = typeof result.data === 'string' ? result.data : '';
+    } else if (photo.base64String) {
+      base64 = photo.base64String;
+    }
+    if (!base64) throw new Error('La photo reçue par Android est vide.');
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const mime = photo.format === 'png' ? 'image/png' : 'image/jpeg';
+    paymentPhotoFile = new File([bytes], 'recu-tcf-pro.' + (mime === 'image/png' ? 'png' : 'jpg'), { type: mime });
+    if (paymentPhotoFile.size > 10 * 1024 * 1024) throw new Error('Photo trop volumineuse. Choisissez une image de moins de 10 Mo.');
+    if (el.paymentPhotoName) el.paymentPhotoName.textContent = paymentPhotoFile.name;
+    if (el.paymentShareButton) el.paymentShareButton.disabled = false;
+    if (el.paymentProof) el.paymentProof.hidden = false;
+    if (el.subscriptionModal) {
+      el.subscriptionModal.hidden = false;
+      el.subscriptionModal.setAttribute('aria-hidden', 'false');
+    }
+    const pending = JSON.parse(localStorage.getItem(PAYMENT_CAMERA_STATE_KEY) || '{}');
+    if (pending.profile && EXAM_PROFILES[pending.profile]) updateExamProfile(pending.profile);
+    if (pending.plan) {
+      const plan = document.querySelector('[data-subscription-plan="' + pending.plan + '"]');
+      if (plan) {
+        document.querySelectorAll('[data-subscription-plan]').forEach((button) => {
+          const selected = button === plan;
+          button.classList.toggle('is-selected', selected);
+          button.setAttribute('aria-pressed', String(selected));
+        });
+      }
+    }
+    localStorage.removeItem(PAYMENT_CAMERA_STATE_KEY);
+    if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Photo prête à être partagée.';
+  } catch (error) {
+    console.warn('[TCF Pro] Récupération de la photo impossible', error);
+    if (el.subscriptionStatus) el.subscriptionStatus.textContent = error?.message || 'Impossible de récupérer la photo. Réessayez.';
+    if (el.paymentShareButton) el.paymentShareButton.disabled = true;
+  }
+}
+
+async function takePaymentPhoto() {
+  const selectedPlan = document.querySelector('[data-subscription-plan].is-selected');
+  if (!selectedPlan) {
+    if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Choisissez d’abord une formule.';
+    return;
+  }
+  const plan = selectedPlan.dataset.subscriptionPlan;
+  localStorage.setItem(PAYMENT_CAMERA_STATE_KEY, JSON.stringify({ profile: activeExamProfile, plan }));
+  if (el.paymentProofPhoto) el.paymentProofPhoto.disabled = true;
+  if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Ouverture de l’appareil photo…';
+  try {
+    const photo = await Camera.getPhoto({
+      quality: 85,
+      correctOrientation: true,
+      resultType: CameraResultType.Uri,
+      source: CameraSource.Prompt,
+      saveToGallery: false
+    });
+    await applyPaymentPhoto(photo);
+  } catch (error) {
+    localStorage.removeItem(PAYMENT_CAMERA_STATE_KEY);
+    if (el.subscriptionStatus) el.subscriptionStatus.textContent = error?.message || 'Prise de photo annulée.';
+    console.info('[TCF Pro] Prise de photo annulée ou indisponible', error);
+  } finally {
+    if (el.paymentProofPhoto) el.paymentProofPhoto.disabled = false;
+  }
+}
+
+void App.addListener('appRestoredResult', async (result) => {
+  if (result?.pluginId !== 'Camera' || result?.methodName !== 'getPhoto') return;
+  if (!result.success) {
+    if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'La photo n’a pas pu être récupérée. Réessayez.';
+    localStorage.removeItem(PAYMENT_CAMERA_STATE_KEY);
+    return;
+  }
+  await applyPaymentPhoto(result.data);
+});
 
 function closeSubscriptionModal() {
   if (!el.subscriptionModal) return;
@@ -1878,33 +1967,11 @@ async function start() {
       });
     }
     if (el.paymentProofPhoto) {
-      el.paymentProofPhoto.addEventListener('change', () => {
-        const file = el.paymentProofPhoto.files && el.paymentProofPhoto.files[0];
-        if (!file) {
-          if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Aucune photo sélectionnée.';
-          if (el.paymentShareButton) el.paymentShareButton.disabled = true;
-          return;
-        }
-        if (!file.type || !file.type.startsWith('image/')) {
-          el.paymentProofPhoto.value = '';
-          if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Veuillez choisir une image.';
-          if (el.paymentShareButton) el.paymentShareButton.disabled = true;
-          return;
-        }
-        if (file.size > 10 * 1024 * 1024) {
-          el.paymentProofPhoto.value = '';
-          if (el.paymentPhotoName) el.paymentPhotoName.textContent = 'Photo trop volumineuse. Choisissez une image de moins de 10 Mo.';
-          if (el.paymentShareButton) el.paymentShareButton.disabled = true;
-          return;
-        }
-        if (el.paymentPhotoName) el.paymentPhotoName.textContent = file.name;
-        if (el.paymentShareButton) el.paymentShareButton.disabled = false;
-        if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Photo prête à être partagée.';
-      });
+      el.paymentProofPhoto.addEventListener('click', takePaymentPhoto);
     }
     if (el.paymentShareButton) {
       el.paymentShareButton.addEventListener('click', async () => {
-        const file = el.paymentProofPhoto?.files?.[0];
+        const file = paymentPhotoFile;
         const selectedPlan = document.querySelector('[data-subscription-plan].is-selected');
         if (!file || !selectedPlan) return;
         const profile = EXAM_PROFILES[activeExamProfile] || EXAM_PROFILES.canada;
