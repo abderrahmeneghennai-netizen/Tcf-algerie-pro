@@ -1842,23 +1842,21 @@ async function start() {
         if (!file || !selectedPlan) return;
         const profile = EXAM_PROFILES[activeExamProfile] || EXAM_PROFILES.canada;
         const duration = selectedPlan.dataset.subscriptionPlan === '1' ? '1 mois - 1 200 DA' : '3 mois - 3 000 DA';
-        const shareData = {
-          title: 'Justificatif de paiement TCF Pro',
-          text: 'Justificatif BaridiMob — ' + profile.name + ' — ' + duration + '. Merci de vérifier le paiement.'
-        };
+        const message = [
+          'Bonjour, je vous envoie mon reçu de paiement TCF Pro pour validation de mon abonnement Premium.',
+          'Examen : ' + profile.name,
+          'Formule : ' + duration,
+          'Paiement CCP : 0008652836 — Clé : 62',
+          'Je joins la photo du reçu à ce message.'
+        ].join('\n');
+        const whatsappUrl = 'https://wa.me/213664871264?text=' + encodeURIComponent(message);
         try {
-          if (!navigator.share || !navigator.canShare || !navigator.canShare({ files: [file] })) {
-            if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Le partage de photo n’est pas disponible sur cet appareil. Ouvrez WhatsApp et joignez manuellement la photo sélectionnée.';
-            return;
+          window.location.href = whatsappUrl;
+          if (el.subscriptionStatus) {
+            el.subscriptionStatus.textContent = 'WhatsApp va s’ouvrir. Joignez la photo « ' + file.name + ' » dans la conversation, puis envoyez le message. Votre Premium sera activé après vérification.';
           }
-          await navigator.share({ ...shareData, files: [file] });
-          if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Partage lancé. Activation après vérification.';
         } catch (error) {
-          if (error?.name === 'AbortError') {
-            if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'Partage annulé. Votre abonnement n’a pas été activé.';
-          } else if (el.subscriptionStatus) {
-            el.subscriptionStatus.textContent = 'Impossible de partager la photo. Vous pouvez la joindre manuellement dans WhatsApp.';
-          }
+          if (el.subscriptionStatus) el.subscriptionStatus.textContent = 'WhatsApp ne s’est pas ouvert. Vérifiez que WhatsApp est installé, puis réessayez.';
         }
       });
     }
