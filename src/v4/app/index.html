@@ -411,12 +411,11 @@
             </div>
             <span class="payment-copy-status" id="paymentWhatsappCopyStatus" aria-live="polite"></span>
           </div>
-          <label class="payment-photo-picker" for="paymentProofPhoto">
+          <button id="paymentProofPhoto" class="payment-photo-picker" type="button">
             <span aria-hidden="true">▧</span>
-            <strong>Choisir la photo du reçu</strong>
-            <small>Une photo claire du justificatif suffit.</small>
-          </label>
-          <input id="paymentProofPhoto" class="payment-proof-input" type="file" accept="image/*" capture="environment">
+            <strong>Prendre ou choisir la photo du reçu</strong>
+            <small>Vous pourrez utiliser l’appareil photo ou la galerie.</small>
+          </button>
           <p class="payment-photo-name" id="paymentPhotoName" aria-live="polite">Aucune photo sélectionnée.</p>
           <button class="subscription-continue payment-share" id="paymentShareButton" type="button" disabled>Ouvrir WhatsApp et envoyer le reçu</button>
           <p class="payment-proof-help">Un menu de partage s’ouvrira avec le message et la photo du reçu. Choisissez WhatsApp, vérifiez le contenu, puis appuyez sur Envoyer. L’abonnement sera activé après vérification du paiement.</p>
