@@ -397,18 +397,23 @@
           </button>
         </div>
         <button class="subscription-continue" id="subscriptionContinue" type="button" disabled>Continuer</button>
-        <section class="payment-proof" id="paymentProof" hidden aria-label="Envoi du justificatif BaridiMob">
-          <p class="payment-proof-title">Paiement par BaridiMob</p>
-          <p class="payment-proof-copy">Effectuez votre virement, puis choisissez une photo de votre justificatif.</p>
+        <section class="payment-proof" id="paymentProof" hidden aria-label="Paiement CCP et envoi du justificatif par WhatsApp">
+          <p class="payment-proof-title">Paiement par CCP</p>
+          <p class="payment-proof-copy">Effectuez le versement, puis envoyez la photo du reçu sur WhatsApp.</p>
+          <div class="payment-proof-copy">
+            <strong>Numéro CCP :</strong> 0008652836<br>
+            <strong>Clé CCP :</strong> 62<br>
+            <strong>WhatsApp :</strong> 0664871264
+          </div>
           <label class="payment-photo-picker" for="paymentProofPhoto">
             <span aria-hidden="true">▧</span>
-            <strong>Ajouter une photo du justificatif</strong>
-            <small>Une simple photo du reçu suffit.</small>
+            <strong>Choisir la photo du reçu</strong>
+            <small>Une photo claire du justificatif suffit.</small>
           </label>
           <input id="paymentProofPhoto" class="payment-proof-input" type="file" accept="image/*" capture="environment">
           <p class="payment-photo-name" id="paymentPhotoName" aria-live="polite">Aucune photo sélectionnée.</p>
-          <button class="subscription-continue payment-share" id="paymentShareButton" type="button" disabled>Envoyer mon justificatif</button>
-          <p class="payment-proof-help">Le bouton ouvre le menu de partage Android. Choisissez WhatsApp pour nous transmettre la photo. Activation après vérification.</p>
+          <button class="subscription-continue payment-share" id="paymentShareButton" type="button" disabled>Ouvrir WhatsApp et envoyer le reçu</button>
+          <p class="payment-proof-help">WhatsApp s’ouvrira avec le message prérempli. Pour des raisons de sécurité, joignez vous-même la photo choisie dans la conversation, puis appuyez sur Envoyer. L’abonnement sera activé après vérification du paiement.</p>
         </section>
         <p class="subscription-note">Chaque abonnement débloque uniquement l’examen affiché. Le paiement BaridiMob est soumis à vérification : aucun abonnement n’est activé avant confirmation.</p>
         <p class="subscription-status" id="subscriptionStatus" aria-live="polite"></p>
