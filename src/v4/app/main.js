@@ -5,6 +5,7 @@ import schemaSql from '../../../database/schema-v4.sql?raw';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import { Browser } from '@capacitor/browser';
 import { sqliteDatabase } from '../database/SQLiteDatabase.js';
 import { ExerciseService } from '../services/ExerciseService.js';
 import { ProgressService } from '../services/ProgressService.js';
@@ -175,6 +176,45 @@ function status(kind, heading, detail, diagnostic = '') {
 
 function normalize(value) {
   return String(value ?? '').trim().toLocaleLowerCase('fr');
+}
+
+const TCF_APP_VERSION_CODE = 5;
+const TCF_UPDATE_MANIFEST_URL = 'https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/version.json';
+const TCF_UPDATE_APK_URL = 'https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/TCF-Pro.apk';
+
+async function checkForAppUpdate() {
+  if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
+  try {
+    const response = await fetch(TCF_UPDATE_MANIFEST_URL + '?t=' + Date.now(), {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' }
+    });
+    if (!response.ok) return;
+    const remote = await response.json();
+    const remoteCode = Number(remote?.versionCode);
+    if (!Number.isInteger(remoteCode) || remoteCode <= TCF_APP_VERSION_CODE) return;
+    const modal = document.querySelector('#appUpdateModal');
+    const message = document.querySelector('#appUpdateMessage');
+    const install = document.querySelector('#appUpdateInstall');
+    const later = document.querySelector('#appUpdateLater');
+    if (!modal || !install || !later) return;
+    if (message) message.textContent = 'La version ' + String(remote.versionName || 'récente') + ' de TCF Pro est disponible. Installez-la pour profiter des améliorations.';
+    modal.hidden = false;
+    install.onclick = async () => {
+      install.disabled = true;
+      try {
+        await Browser.open({ url: TCF_UPDATE_APK_URL });
+      } catch (error) {
+        console.warn('[TCF Pro] Ouverture du téléchargement impossible', error);
+        window.location.href = TCF_UPDATE_APK_URL;
+      } finally {
+        install.disabled = false;
+      }
+    };
+    later.onclick = () => { modal.hidden = true; };
+  } catch (error) {
+    console.info('[TCF Pro] Vérification de mise à jour indisponible', error);
+  }
 }
 
 const EXAM_PROFILES = {
@@ -2005,4 +2045,5 @@ initSettings();
 initReminder();
 // Lancer le message dès l'initialisation, pendant l'écran de démarrage.
 void playWelcomeMessage();
+void checkForAppUpdate();
 start();
