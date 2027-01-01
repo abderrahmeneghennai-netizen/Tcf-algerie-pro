@@ -101,7 +101,7 @@ jobs:
               raise SystemExit("versionCode Android introuvable")
           if not found_name:
               raise SystemExit("versionName Android introuvable")
-          open(path, "w", encoding="utf-8").write("\\n".join(lines) + "\\n")
+          open(path, "w", encoding="utf-8").write("\n".join(lines) + "\n")
           PY
 
       - name: Synchroniser Android
