@@ -1,4 +1,4 @@
-# Relance de compilation APK V4.0 après intégration du lot 003.
+# Compilation corrective TCF Pro 4.0.2.
 name: Build TCF Algerie Pro Android
 
 on:
@@ -91,11 +91,11 @@ jobs:
               stripped = line.strip()
               if stripped.startswith("versionCode"):
                   prefix = line[:line.index("versionCode") + len("versionCode")]
-                  lines[i] = prefix + " 5"
+                  lines[i] = prefix + " 6"
                   found_code = True
               elif stripped.startswith("versionName"):
                   prefix = line[:line.index("versionName") + len("versionName")]
-                  lines[i] = prefix + ' "4.0.1"'
+                  lines[i] = prefix + ' "4.0.2"'
                   found_name = True
           if not found_code:
               raise SystemExit("versionCode Android introuvable")
@@ -301,7 +301,7 @@ jobs:
           SHA256=$(cut -d' ' -f1 TCF-Pro.apk.sha256)
           SHORT=$(echo "${GITHUB_SHA}" | cut -c1-7)
           cat > notes.md <<NOTES
-          Application Android TCF PRO V4.0 (version de test, ${SIGNATURE}).
+          Application Android TCF Pro 4.0.2 (${SIGNATURE}).
 
           - Commit : ${SHORT}
           - Taille : $(stat -c %s TCF-Pro.apk) octets
@@ -313,6 +313,6 @@ jobs:
           gh release create apk-v4-latest TCF-Pro.apk TCF-Pro.apk.sha256 version.json \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${GITHUB_SHA}" \
-            --title "TCF PRO V4.0 — APK Android" \
+            --title "TCF Pro 4.0.2 — APK Android" \
             --notes-file notes.md
 # Compilation de validation déclenchée par un push sur v4-development.
