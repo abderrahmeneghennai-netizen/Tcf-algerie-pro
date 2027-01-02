@@ -182,13 +182,17 @@ function normalize(value) {
   return String(value ?? '').trim().toLocaleLowerCase('fr');
 }
 
-const TCF_APP_VERSION_CODE = 6;
 const TCF_UPDATE_MANIFEST_URL = 'https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/version.json';
 const TCF_UPDATE_APK_URL = 'https://github.com/abderrahmeneghennai-netizen/Tcf-algerie-pro/releases/download/apk-v4-latest/TCF-Pro.apk';
 
 async function checkForAppUpdate() {
   if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') return;
   try {
+    // Lire le vrai versionCode Android installé (et non une constante du code).
+    const installedInfo = await App.getInfo();
+    const installedCode = Number(installedInfo?.build);
+    if (!Number.isInteger(installedCode) || installedCode < 1) return;
+
     const response = await fetch(TCF_UPDATE_MANIFEST_URL + '?t=' + Date.now(), {
       cache: 'no-store',
       headers: { Accept: 'application/json' }
@@ -196,7 +200,7 @@ async function checkForAppUpdate() {
     if (!response.ok) return;
     const remote = await response.json();
     const remoteCode = Number(remote?.versionCode);
-    if (!Number.isInteger(remoteCode) || remoteCode <= TCF_APP_VERSION_CODE) return;
+    if (!Number.isInteger(remoteCode) || remoteCode <= installedCode) return;
     const modal = document.querySelector('#appUpdateModal');
     const message = document.querySelector('#appUpdateMessage');
     const install = document.querySelector('#appUpdateInstall');
