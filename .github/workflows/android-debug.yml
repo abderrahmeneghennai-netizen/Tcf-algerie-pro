@@ -309,10 +309,19 @@ jobs:
 
           Lien direct : https://github.com/${GITHUB_REPOSITORY}/releases/download/apk-v4-latest/TCF-Pro.apk
           NOTES
-          gh release delete apk-v4-latest --cleanup-tag --yes --repo "${GITHUB_REPOSITORY}" || true
-          gh release create apk-v4-latest TCF-Pro.apk TCF-Pro.apk.sha256 version.json \
-            --repo "${GITHUB_REPOSITORY}" \
-            --target "${GITHUB_SHA}" \
-            --title "TCF Pro 4.0.3 — APK Android" \
-            --notes-file notes.md
+          # Ne jamais supprimer la Release : si elle existe, on remplace ses fichiers.
+          # version.json part en dernier, pour n'annoncer la version qu'une fois l'APK en ligne.
+          if gh release view apk-v4-latest --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload apk-v4-latest TCF-Pro.apk TCF-Pro.apk.sha256 --clobber --repo "${GITHUB_REPOSITORY}"
+            gh release upload apk-v4-latest version.json --clobber --repo "${GITHUB_REPOSITORY}"
+            gh release edit apk-v4-latest --repo "${GITHUB_REPOSITORY}" \
+              --title "TCF Pro 4.0.3 — APK Android" \
+              --notes-file notes.md
+          else
+            gh release create apk-v4-latest TCF-Pro.apk TCF-Pro.apk.sha256 version.json \
+              --repo "${GITHUB_REPOSITORY}" \
+              --target "${GITHUB_SHA}" \
+              --title "TCF Pro 4.0.3 — APK Android" \
+              --notes-file notes.md
+          fi
 # Compilation de validation déclenchée par un push sur v4-development.
