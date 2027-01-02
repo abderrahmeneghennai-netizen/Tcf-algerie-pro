@@ -255,7 +255,7 @@ jobs:
     # Ne s'exécute que sur la branche v4-development, après une compilation réussie
     # lancée à la main : un simple envoi ne remplace jamais l'APK public.
     needs: build
-    if: github.ref == 'refs/heads/v4-development' && needs.build.outputs.signe == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-apk-once]')))
+    if: github.ref == 'refs/heads/v4-development' && github.event_name == 'workflow_dispatch' && needs.build.outputs.signe == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
